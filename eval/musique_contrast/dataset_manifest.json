@@ -1,0 +1,212 @@
+{
+  "source_repo": "StonyBrookNLP/musique",
+  "license": "CC BY 4.0",
+  "raw_files": {
+    "musique_full_v1.0_dev.jsonl": {
+      "sha256": "8cab31d56a3a1c4ef491b205a8dab3f1ac9c66e472098c6cf1de4e20294f7a4a",
+      "size_bytes": 59422562
+    },
+    "musique_full_v1.0_train.jsonl": {
+      "sha256": "b1cd998f7e0e2838d6fda024e4ad1eb0e7fc3edefdadb0bd9b5b10b0907f2034",
+      "size_bytes": 476696984
+    }
+  },
+  "context_rule": {
+    "description": "Keep all supporting paragraphs plus deterministically sampled non-supporting distractors up to k_total=6 paragraphs per item, shuffled uniformly across slots [11]..[16], keeping only contrast pairs where both halves fit <= 1024 tokens under Qwen/Qwen2.5-0.5B-Instruct@7ae557604adf67be50417f59c2c2f167def9a775.",
+    "k_total_paragraphs": 6,
+    "max_seq_tokens": 1024,
+    "tokenizer_model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "tokenizer_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "prompt_header": "Use only the passages. Give a short answer, then | and the supporting passage numbers separated by commas. If evidence is missing, reply INSUFFICIENT.\n",
+    "fewshot_example": [
+      {
+        "role": "system",
+        "content": "Follow the requested output format on one line. No commentary."
+      },
+      {
+        "role": "user",
+        "content": "Both items are fictional. Question: Which year is earlier? [73] A: 1990. [81] B: 2002."
+      },
+      {
+        "role": "assistant",
+        "content": "A | 73,81"
+      }
+    ]
+  },
+  "split_seed": 20261208,
+  "prior_exclusion_counts": {
+    "questions": 2667,
+    "ids": 5922,
+    "titles": 8029,
+    "passages": 12149
+  },
+  "dev_filtering_counts": {
+    "excluded_train_overlap": 895,
+    "excluded_prior_overlap": 366,
+    "eligible": 819,
+    "excluded_gt1024_tokens": 337
+  },
+  "train_filtering_counts": {
+    "excluded_gt1024_tokens": 4018,
+    "eligible": 9023,
+    "excluded_eval_overlap": 4319,
+    "excluded_prior_overlap": 2576,
+    "excluded_lt6_paras": 2
+  },
+  "cross_split_overlaps_id_q_supptitle_supppara": {
+    "train_vs_dev_control": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "train_vs_frozen_eval": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "dev_control_vs_frozen_eval": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "splits": {
+    "train": {
+      "path": "data/musique_contrast/train.jsonl",
+      "sha256": "708a047aea45b70e8493a0796480348f323d22f378c77292d87cde75c9db95db",
+      "pairs": 9023,
+      "rows": 18046,
+      "answerable_rows": 9023,
+      "unanswerable_rows": 9023,
+      "hop_buckets_pairs": {
+        "2hop": 6906,
+        "3hop": 1776,
+        "4hop": 341
+      },
+      "supporting_count_answerable": {
+        "2": 6906,
+        "3": 1776,
+        "4": 341
+      },
+      "supporting_count_unanswerable": {
+        "0": 3057,
+        "1": 4841,
+        "2": 993,
+        "3": 132
+      },
+      "total_tokens": {
+        "min": 373,
+        "p50": 777,
+        "p90": 953,
+        "max": 1024
+      },
+      "prompt_tokens": {
+        "min": 368,
+        "p50": 768,
+        "p90": 943,
+        "max": 1019
+      },
+      "supporting_slot_positions_answerable": {
+        "0": 3388,
+        "1": 3416,
+        "2": 3542,
+        "3": 3436,
+        "4": 3431,
+        "5": 3291
+      }
+    },
+    "dev_control": {
+      "path": "data/musique_contrast/dev_control.jsonl",
+      "sha256": "4096dae797c0c27e2560debcbec38a6e7188eecc130a29d7395d5738ea2df65c",
+      "pairs": 300,
+      "rows": 600,
+      "answerable_rows": 300,
+      "unanswerable_rows": 300,
+      "hop_buckets_pairs": {
+        "2hop": 167,
+        "3hop": 95,
+        "4hop": 38
+      },
+      "supporting_count_answerable": {
+        "2": 167,
+        "3": 95,
+        "4": 38
+      },
+      "supporting_count_unanswerable": {
+        "0": 71,
+        "1": 146,
+        "2": 62,
+        "3": 21
+      },
+      "total_tokens": {
+        "min": 438,
+        "p50": 762,
+        "p90": 930,
+        "max": 1022
+      },
+      "prompt_tokens": {
+        "min": 433,
+        "p50": 751,
+        "p90": 922,
+        "max": 1012
+      },
+      "supporting_slot_positions_answerable": {
+        "0": 134,
+        "1": 131,
+        "2": 116,
+        "3": 146,
+        "4": 130,
+        "5": 114
+      }
+    },
+    "frozen_eval": {
+      "path": "data/musique_contrast/frozen_eval.jsonl",
+      "sha256": "a7482172aafe3078ec935e9ca4fb0ade9ddaa171956205059381333f1e0c6983",
+      "pair_ids_sha256": "a161cc692b084a3e957cbe5923bbd4179167a8bbd95be05871d8b763776c2975",
+      "pairs": 300,
+      "rows": 600,
+      "answerable_rows": 300,
+      "unanswerable_rows": 300,
+      "hop_buckets_pairs": {
+        "2hop": 149,
+        "3hop": 105,
+        "4hop": 46
+      },
+      "supporting_count_answerable": {
+        "2": 149,
+        "3": 105,
+        "4": 46
+      },
+      "supporting_count_unanswerable": {
+        "0": 59,
+        "1": 156,
+        "2": 66,
+        "3": 19
+      },
+      "total_tokens": {
+        "min": 450,
+        "p50": 789,
+        "p90": 952,
+        "max": 1024
+      },
+      "prompt_tokens": {
+        "min": 445,
+        "p50": 779,
+        "p90": 941,
+        "max": 1019
+      },
+      "supporting_slot_positions_answerable": {
+        "0": 138,
+        "1": 144,
+        "2": 131,
+        "3": 131,
+        "4": 132,
+        "5": 121
+      }
+    }
+  },
+  "blind_audit_packet_sha256": "b9f48adc9e5ba296de63edfc9dea0f853c371036490338f3c91fd34fff1c6f99"
+}

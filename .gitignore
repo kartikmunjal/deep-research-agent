@@ -23,3 +23,5 @@ agreement.json
 model_matrix.json
 temporal.json
 notebooks/.ipynb_checkpoints/
+data/
+

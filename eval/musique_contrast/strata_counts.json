@@ -1,0 +1,26 @@
+{
+  "train": {
+    "answerable/H0": 784,
+    "answerable/H1+": 8239,
+    "answerable/total": 9023,
+    "unanswerable/H0": 3827,
+    "unanswerable/H1+": 5196,
+    "unanswerable/total": 9023
+  },
+  "dev_control": {
+    "answerable/H0": 34,
+    "answerable/H1+": 266,
+    "answerable/total": 300,
+    "unanswerable/H0": 121,
+    "unanswerable/H1+": 179,
+    "unanswerable/total": 300
+  },
+  "frozen_eval": {
+    "answerable/H0": 33,
+    "answerable/H1+": 267,
+    "answerable/total": 300,
+    "unanswerable/H0": 112,
+    "unanswerable/H1+": 188,
+    "unanswerable/total": 300
+  }
+}

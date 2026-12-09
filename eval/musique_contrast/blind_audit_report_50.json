@@ -1,0 +1,191 @@
+{
+  "n_audited": 50,
+  "clean_count": 40,
+  "noisy_count": 10,
+  "noise_rate": 0.2,
+  "noise_rate_wilson_95ci": [
+    0.1124,
+    0.3304
+  ],
+  "breakdown": {
+    "clean": 40,
+    "noise/false_answerable": 9,
+    "noise/underspecified_pronoun_it": 1,
+    "total": 50
+  },
+  "by_split": {
+    "dev_control/clean": 21,
+    "dev_control/noise": 4,
+    "dev_control/total": 25,
+    "train/clean": 19,
+    "train/noise": 6,
+    "train/total": 25
+  },
+  "discrepancies": [
+    {
+      "audit_id": "AUDIT-04",
+      "source_split": "dev_control",
+      "item_id": "2hop__475808_74481__ans",
+      "issue": "false_answerable",
+      "gold_answerable": true,
+      "gold_answer": "Vito Corleone",
+      "gold_pids": [
+        "12",
+        "15"
+      ],
+      "judge_answerable": false,
+      "judge_answer": "",
+      "judge_pids": [],
+      "notes": "[12] does not state producer of Mistress."
+    },
+    {
+      "audit_id": "AUDIT-05",
+      "source_split": "train",
+      "item_id": "2hop__584872_368521__ans",
+      "issue": "false_answerable",
+      "gold_answerable": true,
+      "gold_answer": "Warren County",
+      "gold_pids": [
+        "12",
+        "13"
+      ],
+      "judge_answerable": false,
+      "judge_answer": "",
+      "judge_pids": [],
+      "notes": "[13] does not state Corey Taylor birthplace; region passage missing."
+    },
+    {
+      "audit_id": "AUDIT-06",
+      "source_split": "train",
+      "item_id": "2hop__468258_495107__ans",
+      "issue": "false_answerable",
+      "gold_answerable": true,
+      "gold_answer": "Norway",
+      "gold_pids": [
+        "13",
+        "15"
+      ],
+      "judge_answerable": false,
+      "judge_answer": "",
+      "judge_pids": [],
+      "notes": "Missing Ibsen citizenship passage; note [13] says 'Norwegian playwright'."
+    },
+    {
+      "audit_id": "AUDIT-13",
+      "source_split": "dev_control",
+      "item_id": "3hop1__398232_326948_78782__ans",
+      "issue": "false_answerable",
+      "gold_answerable": true,
+      "gold_answer": "General Edward Pakenham",
+      "gold_pids": [
+        "13",
+        "14",
+        "15"
+      ],
+      "judge_answerable": false,
+      "judge_answer": "",
+      "judge_pids": [],
+      "notes": "[14] does not state Ernie K-Doe birthplace."
+    },
+    {
+      "audit_id": "AUDIT-19",
+      "source_split": "dev_control",
+      "item_id": "2hop__709357_136043__ans",
+      "issue": "false_answerable",
+      "gold_answerable": true,
+      "gold_answer": "Natalie Albino",
+      "gold_pids": [
+        "13",
+        "16"
+      ],
+      "judge_answerable": false,
+      "judge_answer": "",
+      "judge_pids": [],
+      "notes": "[16] does not state who Nina Sky is named after."
+    },
+    {
+      "audit_id": "AUDIT-31",
+      "source_split": "train",
+      "item_id": "2hop__55441_59072__ans",
+      "issue": "false_answerable",
+      "gold_answerable": true,
+      "gold_answer": "Havana cigars",
+      "gold_pids": [
+        "11",
+        "12"
+      ],
+      "judge_answerable": false,
+      "judge_answer": "",
+      "judge_pids": [],
+      "notes": "Missing Cuba capital passage; 'Havana cigars' appears in [11]."
+    },
+    {
+      "audit_id": "AUDIT-41",
+      "source_split": "train",
+      "item_id": "2hop__259572_493912__ans",
+      "issue": "false_answerable",
+      "gold_answerable": true,
+      "gold_answer": "Warner Bros.",
+      "gold_pids": [
+        "12",
+        "16"
+      ],
+      "judge_answerable": false,
+      "judge_answer": "",
+      "judge_pids": [],
+      "notes": "[16] does not name producer of Ecstasy."
+    },
+    {
+      "audit_id": "AUDIT-42",
+      "source_split": "train",
+      "item_id": "2hop__121512_222887__ans",
+      "issue": "false_answerable",
+      "gold_answerable": true,
+      "gold_answer": "Copenhagen University Library",
+      "gold_pids": [
+        "11",
+        "13"
+      ],
+      "judge_answerable": false,
+      "judge_answer": "",
+      "judge_pids": [],
+      "notes": "Missing passage stating Niels Bohr attended University of Copenhagen."
+    },
+    {
+      "audit_id": "AUDIT-45",
+      "source_split": "dev_control",
+      "item_id": "3hop1__302383_503371_21711__ans",
+      "issue": "false_answerable",
+      "gold_answerable": true,
+      "gold_answer": "built in the 15th century",
+      "gold_pids": [
+        "13",
+        "14",
+        "15"
+      ],
+      "judge_answerable": false,
+      "judge_answer": "",
+      "judge_pids": [],
+      "notes": "[13] does not state Martin of Aragon died in Barcelona."
+    },
+    {
+      "audit_id": "AUDIT-49",
+      "source_split": "train",
+      "item_id": "2hop__352074_161223__ans",
+      "issue": "underspecified_pronoun_it",
+      "gold_answerable": true,
+      "gold_answer": "1,400 metres",
+      "gold_pids": [
+        "11",
+        "14"
+      ],
+      "judge_answerable": true,
+      "judge_answer": "1,400 metres",
+      "judge_pids": [
+        "11",
+        "14"
+      ],
+      "notes": "Question uses ungrounded pronoun 'it'."
+    }
+  ]
+}

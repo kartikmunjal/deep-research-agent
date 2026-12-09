@@ -3,7 +3,49 @@
 A modular deep-research pipeline that decomposes a question into sub-questions, retrieves and semantically compresses evidence, synthesizes a cited answer, and verifies each factual claim against evidence before returning results.
 
 This repository runs hosted-model inference and evaluation; it does not train or
-fine-tune model weights and does not require a GPU.
+fine-tune model weights in its completed tracks and does not require a GPU.
+The preregistered knowledge-architecture track below adds optional local
+small-model SFT/GRPO work; no training result is claimed yet.
+
+## Knowledge Architecture and Tool-Use Learning (Preregistered)
+
+The next research track asks a different question from the live-tool GAIA
+study: **how does the structure of a public knowledge source change what a
+model can find, and can RL teach a small model to use it?** The motivating
+failure pattern is a developer tool retaining exact lookup while losing
+semantic retrieval. All experiments use public data.
+
+The 14-week protocol covers:
+
+1. A pinned 100K–500K passage corpus with BM25, dense, and hybrid+rereanker
+   baselines evaluated by Recall@k, MRR, joint evidence recall, and answer EM.
+2. A 300–500 item failure-mode set covering multi-hop, cross-document
+   aggregation, conflicting/time-sensitive evidence, abstention, long-document
+   needles, and entity ambiguity.
+3. Flat, hierarchical, entity-linked, decomposed-query, and iterative agentic
+   search at matched tool-call and token budgets.
+4. Qwen2.5 0.5B–1.5B LoRA SFT followed by GRPO with separately logged answer,
+   citation, abstention, and tool-cost rewards plus a reward-hacking audit.
+
+Phase 0 scaffolding is implemented under
+[`src/knowledge_architectures/`](src/knowledge_architectures/) with disk-backed
+SQLite FTS5 BM25, FAISS dense retrieval, reciprocal-rank fusion, cross-encoder
+reranking, paired bootstrap intervals, and Holm correction. The included
+HotpotQA closed-context mode is explicitly a smoke test and cannot produce a
+benchmark claim.
+
+The preregistered open corpus is 2WikiMultiHopQA's approximately 430K-passage
+Wikipedia corpus. Large datasets, indexes, model weights, and checkpoints are
+kept on the Windows RTX 3070 host; this repo receives only manifests and small
+result artifacts.
+
+See the [full preregistration](RESEARCH_PLAN_KNOWLEDGE_ARCHITECTURES.md) and
+[evaluation contract](eval/knowledge_architectures/README.md).
+
+```bash
+make knowledge-smoke-corpus
+make knowledge-smoke-baselines
+```
 
 ## Historical Pipeline Snapshot (Unverified Reference)
 

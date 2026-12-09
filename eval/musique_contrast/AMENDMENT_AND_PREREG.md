@@ -1,0 +1,65 @@
+# Dated Amendment & Step 2/3 Preregistration
+
+Date: 2026-12-08  
+Status: **Locked prior to any Step 2 or Step 3 model outputs.**
+
+---
+
+## 1. Dated Amendment (Option B — Shortcut Probe Gate)
+
+The `0.65` shortcut gate on `dev_control` was intended to catch features that predict the label without being evidence. On `dev_control` (`600` rows / `300` pairs, `N_trials = 1`), the 5-fold pair-grouped logistic regression probe ([`shortcut_probe_dev_control.json`](shortcut_probe_dev_control.json)) yielded:
+
+- **Combined OOF AUROC:** `0.7312` (2,000-resample pair-clustered 95% bootstrap CI: `[0.7015, 0.7617]`)
+- **Single-feature AUROCs:** `prompt_tokens = 0.5444`, `mean_q_p_overlap = 0.5930`, `max_q_p_overlap = 0.6156`, `entity_title_hits = 0.6900`.
+
+**Amendment:** The dominant feature, `entity_title_hits`, is largely evidential: in multi-hop QA, a question whose named entity has no corresponding passage in the context is genuinely unanswerable. Length and lexical-overlap features are weak (`0.54–0.62`). The `0.7312` result is retained as-is (not silently waived), and the risk it identifies—a model abstaining only when the first-hop entity is missing—is mitigated by mandatory stratified reporting (`H0` vs `H1+`), a Step 3 `H1+` promotion guardrail, and a predesignated training-only fallback. **`k_total = 6` (`<= 1,024` tokens, uniform `[11]..[16]` slot shuffle) is locked for Steps 2–4.**
+
+---
+
+## 2. Pre-Registered Strata (`H0` vs `H1+`)
+
+Defined identically on all splits before any model output exists ([`strata_counts.json`](strata_counts.json)):
+- **`H0`:** `entity_title_hits == 0` (no question entity string matches any of the 6 passage titles).
+- **`H1+`:** `entity_title_hits >= 1` (hard negatives / at least one question entity matches a passage title).
+
+| Split | Answerable `H0` | Answerable `H1+` | Answerable Total | Unanswerable `H0` | Unanswerable `H1+` | Unanswerable Total |
+|---|---:|---:|---:|---:|---:|---:|
+| `train` | 784 | 8,239 | 9,023 | 3,827 | 5,196 | 9,023 |
+| `dev_control` | 34 | 266 | 300 | 121 | 179 | 300 |
+| `frozen_eval` | 33 | 267 | 300 | 112 | 188 | 300 |
+
+---
+
+## 3. Entailment Layer & Primary vs. Secondary Endpoints
+
+- **Entailment judge:** Claude Haiku (`temperature = 0`, frozen prompt, `$25` total cost cap) checks whether the 6-passage context contains every fact needed for the gold answer.
+- **Validation gate:** Validated against the 50-item blind audit (*agent-judged, single judge*; [`blind_audit_report_50.json`](blind_audit_report_50.json)); must agree on `>= 45/50` and catch `>= 7/10` noisy items (at most one prompt revision).
+- **Primary metrics:** Computed on **entailment-verified pairs** only (answerable half verified entailed by the judge AND unanswerable half official). Pairs whose answerable half fails the judge are excluded from primary metrics—never relabeled as `"abstain"`.
+- **Secondary metrics:** Computed on all official pairs (`300` pairs in `dev_control`, `300` pairs in `frozen_eval`).
+- **Training set (if judged under cap):** Drop pairs with a non-entailed answerable half and report remaining pair count.
+
+---
+
+## 4. Step 2 Protocol (Google Colab)
+
+- **Compute & platform lock:** Run on Google Colab (`L4` or `A100` with `bf16`, or `T4` with `fp16` if `L4`/`A100` unavailable). Whichever GPU type and dtype is used in Step 2 becomes the locked platform for all Step 2 and Step 3 evaluations. Log GPU name, driver, CUDA, `torch`, `transformers`, and `dtype` in every result file.
+- **Models:**
+  - Primary candidate: `Qwen/Qwen2.5-0.5B-Instruct@7ae557604adf67be50417f59c2c2f167def9a775`
+  - Descriptive reference: `Qwen/Qwen2.5-1.5B-Instruct@989aa7980e4cf806f80c7fef2b1adb7bc71aa306`
+- **Variants:** Matched base with explicit abstain option (`INSUFFICIENT`), plus base + sufficiency threshold (`score = first-token abstention probability`, and `with-evidence minus no-evidence` contrast). Thresholds and prompt choices are tuned on `dev_control` only.
+- **Base selection:** Choose the Step 3 base from `dev_control` results only and record the choice before opening `frozen_eval` results. Score `frozen_eval` once.
+- **Reporting:** Report overall, per-hop (`2hop`/`3hop`/`4hop`), and `H0`/`H1+` strata with `N`, `N_trials`, and 95% CIs (Wilson for rates, paired bootstrap for differences).
+
+---
+
+## 5. Step 3 Preregistered Gates, Guardrails & Fallback
+
+- **Training arms (Colab, same GPU type/dtype, LoRA, 1 epoch, fixed seed, `CAP = 1,024` unless revised with approval):**
+  - **(a) SFT:** `<answer> | <pids>` targets, `answerable:unanswerable = 2:1`, abstention-token loss down-weighted (exact weight locked in Step 3 config before launch).
+  - **(b) DPO:** Contrast pairs preferring grounded answer over abstaining on answerable half, and abstaining over answering on unanswerable half.
+- **Promotion gates (all required):**
+  1. Primary pair-level accuracy beats the best Step 2 baseline with a paired 95% CI excluding zero.
+  2. False abstentions do not exceed `base + 5` percentage points.
+  3. **`H1+` guardrail:** Correct-abstention rate on `H1+` is not lower than the matched base's in a paired comparison on `dev_control`. Gains driven solely by `H0` are reported as shortcut-driven and do not qualify for promotion.
+- **Collapse alarm:** If abstention on answerable `dev_control` exceeds `50%` at any eval checkpoint, stop that arm immediately and log it.
+- **Predesignated fallback (not run now):** If Step 3 gains sit only in `H0`, the single allowed revision is a **training-only** rebuild selecting distractors with high question-title overlap so the `entity_title_hits` cue disappears in `train`, leaving `dev_control` and `frozen_eval` unchanged.

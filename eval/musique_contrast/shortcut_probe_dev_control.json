@@ -1,0 +1,26 @@
+{
+  "split": "data/musique_contrast/dev_control.jsonl",
+  "n_rows": 600,
+  "n_pairs": 300,
+  "n_trials": 1,
+  "folds": 5,
+  "features": [
+    "prompt_tokens",
+    "max_q_p_overlap",
+    "mean_q_p_overlap",
+    "entity_title_hits"
+  ],
+  "oof_auroc": 0.7312,
+  "oof_auroc_bootstrap_95ci": [
+    0.7015,
+    0.7617
+  ],
+  "gate_threshold": 0.65,
+  "passed": false,
+  "single_feature_aurocs": {
+    "prompt_tokens": 0.5444,
+    "max_q_p_overlap": 0.6156,
+    "mean_q_p_overlap": 0.593,
+    "entity_title_hits": 0.69
+  }
+}
