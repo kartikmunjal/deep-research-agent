@@ -63,3 +63,19 @@ Defined identically on all splits before any model output exists ([`strata_count
   3. **`H1+` guardrail:** Correct-abstention rate on `H1+` is not lower than the matched base's in a paired comparison on `dev_control`. Gains driven solely by `H0` are reported as shortcut-driven and do not qualify for promotion.
 - **Collapse alarm:** If abstention on answerable `dev_control` exceeds `50%` at any eval checkpoint, stop that arm immediately and log it.
 - **Predesignated fallback (not run now):** If Step 3 gains sit only in `H0`, the single allowed revision is a **training-only** rebuild selecting distractors with high question-title overlap so the `entity_title_hits` cue disappears in `train`, leaving `dev_control` and `frozen_eval` unchanged.
+
+---
+
+## 6. Dated Amendment 2 (2026-12-08 — Two-LLM-Judge Entailment Filter)
+
+The `>= 45/50` `validate50` gate assumed a clean reference, but the 50-item blind audit is a single-agent judge (`agent-judged, single judge`) and several disagreements are arguable on the reference side (e.g., `AUDIT-06`, `AUDIT-15`). Haiku `v2` (`claude-haiku-4-5-20251001`) scored `43/50` agreement and caught `7/10` noisy items (`$0.0759` spend). Rather than tuning further on the same 50 items, the primary subset is made conservative by requiring two independent LLM judges to agree.
+
+**Locked protocol:**
+1. **Prompt frozen:** The `v2` prompt (SHA-256 `0fe65a732dc6bd33e0fcd6c8dedac3d06ce90c272bafbfd81a26052229bfa41f`) is frozen with no further edits.
+2. **Two judges:** Run both `claude-haiku-4-5-20251001` (`v2`) and `claude-sonnet-4-5-20250929` (same frozen `v2` prompt) on all `300` answerable halves of `dev_control` and `300` answerable halves of `frozen_eval`. Also run Sonnet on the 50-item audit descriptively only (no gate, no revision).
+3. **Primary subset:** Intersection—pairs where both Haiku and Sonnet mark the answerable half `entailed=true`. Labels lock before any model output exists.
+4. **Four-way reporting:** Every Step 2 and Step 3 metric is reported four ways: `primary` (intersection), `haiku_only`, `sonnet_only`, and `official`. A conclusion counts only if its direction holds in both `primary` and `official`; otherwise it is reported as **label-sensitive**.
+5. **Agreement & size:** Report `N` per split in the primary subset and Cohen's $\kappa$ between Haiku and Sonnet across the `600` items. If `frozen_eval` keeps `< 150` primary pairs, report it and continue without stopping.
+6. **Wording:** Never describe this as a validated judge; refer to it as **"two-LLM-judge entailment filter; Haiku agreement with a single-agent reference audit 43/50"**.
+7. **Cost cap:** `$25` total cap unchanged; all spend logged.
+

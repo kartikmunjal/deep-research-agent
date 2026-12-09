@@ -1,0 +1,261 @@
+[
+  {
+    "audit_id": "AUDIT-06",
+    "question": "What country was the author of Brand a citizen of?",
+    "gold_answer": "Norway",
+    "passages": [
+      {
+        "pid": "11",
+        "title": "CKHL-FM",
+        "text": "CKHL-FM is a Canadian radio station, that broadcasts a country music format branded as YL Country at 102.1 FM in High Level, Alberta, Canada."
+      },
+      {
+        "pid": "12",
+        "title": "Marc Aryan",
+        "text": "Henri Markarian, better known as Marc Aryan (14 November 1926 in Valence, France – 30 November 1985 in Ohain, Belgium), was a French-Belgian singer, songwriter, and record producer of Armenian descent born as a French citizen, who also acquired Belgian citizenship after a long residency in the country."
+      },
+      {
+        "pid": "13",
+        "title": "Brand (play)",
+        "text": "Brand is a play by the Norwegian playwright Henrik Ibsen. It is a verse tragedy, written in 1865 and first performed in Stockholm, Sweden on 24 March 1867. \"Brand\" was an intellectual play that provoked much original thought."
+      },
+      {
+        "pid": "14",
+        "title": "Radisson Hotels",
+        "text": "Radisson is an international hotel company and a subsidiary of the Radisson Hotel Group. It operates the brands Radisson, Radisson Blu, Radisson Red, Country Inns and Suites by Radisson and Park Inn by Radisson with more than 990 locations in 73 countries."
+      },
+      {
+        "pid": "15",
+        "title": "Nora Ibsen",
+        "text": "Nora Bergliot Ibsen (born 1951) is a Norwegian theatrical producer, noted for being the producer of the 2006 Ibsen Year, Norway's major anniversary of playwright Henrik Ibsen's death 100 years earlier, including high profile celebrations in multiple countries. The Ibsen Year was one of the Norwegian government's major cultural undertakings in 2006, aimed at increasing appreciation of Henrik Ibsen and Norwegian culture internationally. The Ibsen Year comprised 8213 separate cultural events, and 83 countries took part in the commemoration."
+      },
+      {
+        "pid": "16",
+        "title": "Cappy (juice)",
+        "text": "Cappy is a fruit juice and fruit-flavored soft drink brand in over 25 countries, in Europe, Africa and Asia, now owned by The Coca-Cola Company."
+      }
+    ]
+  },
+  {
+    "audit_id": "AUDIT-09",
+    "question": "The country where most of the oil in the US comes from recognized the government led by the person most closely associated with Libya's new government at an early date together with another country. When did education become free in this other country?",
+    "gold_answer": "1891",
+    "passages": [
+      {
+        "pid": "11",
+        "title": "History of education in England",
+        "text": "The 1891 Elementary Education Act provided for the state payment of school fees up to ten shillings per head, making primary education effectively free."
+      },
+      {
+        "pid": "12",
+        "title": "André Ouellet",
+        "text": "With the return to power of the Liberals after the 1993 election, Ouellet was appointed Minister of Foreign Affairs by the new prime minister, Jean Chrétien. Despite his experience, Ouellet was not popular in Quebec, and the lasting legacy of the Charlottetown Accord hurt him. After the close result of the 1995 Quebec referendum, Chrétien wanted to present a new face of his government in Quebec. In 1996, Chrétien appointed Ouellet to head the Canada Post Corporation. Ouellet's seat in the House of Commons of Canada was taken by Pierre Pettigrew in a by-election later that year."
+      },
+      {
+        "pid": "13",
+        "title": "Muammar Gaddafi",
+        "text": "Although theoretically a collegial body operating through consensus building, Gaddafi dominated the RCC, although some of the others attempted to constrain what they saw as his excesses. Gaddafi remained the government's public face, with the identities of the other RCC members only being publicly revealed on 10 January 1970. All young men from (typically rural) working and middle-class backgrounds, none had university degrees; in this way they were distinct from the wealthy, highly educated conservatives who previously governed the country."
+      },
+      {
+        "pid": "14",
+        "title": "Prescott Bush",
+        "text": "From 1944–1956, Prescott Bush was a member of the Yale Corporation, the principal governing body of Yale University. He was on the board of directors of CBS, having been introduced to chairman William S. Paley around 1932 by his close friend and colleague W. Averell Harriman, who became a major Democratic Party power broker."
+      },
+      {
+        "pid": "15",
+        "title": "United States energy independence",
+        "text": "In total energy consumption, the U.S. was between 86% and 91% self - sufficient in 2016. In May 2011, the country became a net exporter of refined petroleum products. As of 2014, the United States was the world's third - largest producer of crude oil, after Saudi Arabia and Russia. and second largest exporter of refined products, after Russia."
+      },
+      {
+        "pid": "16",
+        "title": "Muammar Gaddafi",
+        "text": "After the 1969 coup, representatives of the Four Powers – France, the United Kingdom, the United States and the Soviet Union – were called to meet RCC representatives. The U.K. and U.S. quickly extended diplomatic recognition, hoping to secure the position of their military bases in Libya and fearing further instability. Hoping to ingratiate themselves with Gaddafi, in 1970 the U.S. informed him of at least one planned counter-coup. Such attempts to form a working relationship with the RCC failed; Gaddafi was determined to reassert national sovereignty and expunge what he described as foreign colonial and imperialist influences. His administration insisted that the U.S. and U.K. remove their military bases from Libya, with Gaddafi proclaiming that \"the armed forces which rose to express the people's revolution [will not] tolerate living in their shacks while the bases of imperialism exist in Libyan territory.\" The British left in March and the Americans in June 1970."
+      }
+    ]
+  },
+  {
+    "audit_id": "AUDIT-15",
+    "question": "Who followed the father of Menucha Rochel Slonim?",
+    "gold_answer": "Menachem Mendel Schneersohn",
+    "passages": [
+      {
+        "pid": "11",
+        "title": "Hunt Slonem",
+        "text": "Hunt Slonem (born Hunt Slonim, July 18, 1951) is an American painter, sculptor, and printmaker. He is best known for his Neo-Expressionist paintings of tropical birds, often based on a personal aviary in which he has been keeping from 30 to over 100 live birds of various species. Slonem's works are included in many important museum collections all over the world; he is exhibiting regularly at both public and private venues, and he has received numerous honors and awards."
+      },
+      {
+        "pid": "12",
+        "title": "Menucha Rochel Slonim",
+        "text": "\"Rebbetzin\" Menucha Rochel Slonim (1798–1888) was a daughter of Rabbi Dovber Schneuri, the second Rebbe of the Chabad Hasidic dynasty. She is regarded a matriarch to the Chabad dynasty as well as Hebron's Jewish population in general."
+      },
+      {
+        "pid": "13",
+        "title": "Fulgenius",
+        "text": "Fulgenius was a legendary king of the Britons, mentioned in Geoffrey of Monmouth's pseudohistorical \"Historia Regum Britanniae\". He was the first of the three sons of Cherin to succeed his father, and was followed by his brothers, first Edadus then Andragius."
+      },
+      {
+        "pid": "14",
+        "title": "Peter Conrad (sociologist)",
+        "text": "Peter Conrad (born 1945, raised in New Rochelle, NY) is an American medical sociologist who has researched and published on numerous topics including ADHD, the medicalization of deviance, the experience of illness, wellness in the workplace, genetics in the news, and biomedical enhancements."
+      },
+      {
+        "pid": "15",
+        "title": "Chaya Mushka Schneersohn",
+        "text": "Chaya Mushka Schneersohn was the daughter of Rabbi Dovber Schneuri, the second Rebbe of the Chabad Hasidic movement, and the wife of Rabbi Menachem Mendel Schneersohn the third Rebbe."
+      },
+      {
+        "pid": "16",
+        "title": "Larive",
+        "text": "Jean Mauduit, stage name Larive or de La Rive (6 August 1747, in La Rochelle – 30 April 1827, in Montlignon) was a French actor."
+      }
+    ]
+  },
+  {
+    "audit_id": "AUDIT-31",
+    "question": "What are the cigars named after the island capital of the country Bay of Pigs took place in?",
+    "gold_answer": "Havana cigars",
+    "passages": [
+      {
+        "pid": "11",
+        "title": "Cigar",
+        "text": "In Seven Years' War it is believed Israel Putnam brought back a cache of Havana cigars, making cigar smoking popular in the US after the American Revolution. He also brought Cuban tobacco seeds which he planted in the Hartford area of New England. This reportedly resulted in the development of the renowned Connecticut Wrapper."
+      },
+      {
+        "pid": "12",
+        "title": "Bay of Pigs Invasion",
+        "text": "The Bay of Pigs Invasion (Spanish: Invasión de Playa Girón or Invasión de Bahía de Cochinos or Batalla de Girón) was a failed military invasion of Cuba undertaken by the Central Intelligence Agency (CIA) - sponsored paramilitary group Brigade 2506 on 17 April 1961. A counter-revolutionary military (made up of Cuban exiles who traveled to the United States after Castro's takeover), trained and funded by the CIA, Brigade 2506 fronted the armed wing of the Democratic Revolutionary Front (DRF) and intended to overthrow the increasingly communist government of Fidel Castro. Launched from Guatemala and Nicaragua, the invading force was defeated within three days by the Cuban Revolutionary Armed Forces, under the direct command of Castro."
+      },
+      {
+        "pid": "13",
+        "title": "Glinka Islands",
+        "text": "The Glinka Islands are a small group of rocky islands in Lazarev Bay, Antarctica, immediately east of Rothschild Island. They were first photographed from the air by the United States Antarctic Service, 1939–41, and were mapped from air photos taken by the Ronne Antarctic Research Expedition, 1947–48, by D. Searle of the Falkland Islands Dependencies Survey in 1960. They were named by the UK Antarctic Place-Names Committee for Mikhail Ivanovich Glinka, the Russian composer."
+      },
+      {
+        "pid": "14",
+        "title": "Midas Island",
+        "text": "Midas Island is an island lying north-west of Apéndice Island in Hughes Bay, off the west coast of Graham Land, Antarctica. It was first seen by the Belgian Antarctic Expedition under Gerlache in 1898 and described as an island with two summits \"like the ears of an ass\". The name, given by the UK Antarctic Place-Names Committee in 1960, derives from this description; Midas, King of Phrygia, was represented in Greek satyric drama with the ears of an ass."
+      },
+      {
+        "pid": "15",
+        "title": "Marble Knolls",
+        "text": "The Marble Knolls () are low marble knolls which lie near the shore of Borge Bay, just southwest of Waterpipe Beach, in eastern Signy Island, Antarctica. The descriptive name was applied by the UK Antarctic Place-Names Committee in 1974."
+      },
+      {
+        "pid": "16",
+        "title": "Anemometer Hill",
+        "text": "Anemometer Hill () is a hill high northeast of Fishtrap Cove on Stonington Island, in Marguerite Bay, Antarctica. It was surveyed by the East Base party of the U.S. Antarctic Service, 1939–41, which built its base on this island, and so named by the United Kingdom Antarctic Place-Names Committee because the hill was the site of an anemometer in 1961."
+      }
+    ]
+  },
+  {
+    "audit_id": "AUDIT-33",
+    "question": "Who wrote the fictional work Doctor Fate exists in?",
+    "gold_answer": "Alfred Gough",
+    "passages": [
+      {
+        "pid": "11",
+        "title": "Dreams of Empire",
+        "text": "Dreams of Empire is a BBC Books original novel written by Justin Richards and based on the long-running British science fiction television series \"Doctor Who\". It features the Second Doctor, Victoria and Jamie."
+      },
+      {
+        "pid": "12",
+        "title": "Smallville",
+        "text": "Smallville is an American television series developed by writer-producers Alfred Gough and Miles Millar, based on the DC Comics character Superman created by Jerry Siegel and Joe Shuster. The series, initially broadcast by The WB, premiered on October 16, 2001. After \"Smallville\"s fifth season, The WB and UPN merged to form The CW, the series' later United States broadcaster. \"Smallville\", which ended its tenth and final season on May 13, 2011, follows Clark Kent (Tom Welling) in the fictional town of Smallville, Kansas, before he becomes known as Superman. The first four seasons focus on Clark and his friends in high school. After season five \"Smallville\" ventures into adult settings, eventually focusing on his career at the \"Daily Planet\" and introducing other DC comic-book superheroes and villains."
+      },
+      {
+        "pid": "13",
+        "title": "The Infinity Race",
+        "text": "The Infinity Race is a BBC Books original novel written by Simon Messingham and based on the long-running British science fiction television series \"Doctor Who\". It features the Eighth Doctor, Fitz and Anji."
+      },
+      {
+        "pid": "14",
+        "title": "Doctor Fate",
+        "text": "BULLET::::- Actor Brent Stait played Kent Nelson/Doctor Fate in the \"Smallville\" two-part episode \"Absolute Justice\", with Erica Carroll as Inza Nelson. The Helmet of Nabu reappeared in the season 10 episode \"Lazarus\"."
+      },
+      {
+        "pid": "15",
+        "title": "Psi-ence Fiction",
+        "text": "Psi-ence Fiction is a BBC Books original novel written by Chris Boucher and based on the long-running British science fiction television series \"Doctor Who\". It features the Fourth Doctor and Leela."
+      },
+      {
+        "pid": "16",
+        "title": "Samuel Shem",
+        "text": "Samuel Shem is the pen-name of the American psychiatrist Stephen Joseph Bergman (born 1944). His main works are \"The House of God\" and \"Mount Misery\", both fictional but close-to-real first-hand descriptions of the training of doctors in the United States."
+      }
+    ]
+  },
+  {
+    "audit_id": "AUDIT-47",
+    "question": "Who is We Belong Together by the composer of Almost Home about?",
+    "gold_answer": "Tommy Mottola",
+    "passages": [
+      {
+        "pid": "11",
+        "title": "Ivar Antonsen",
+        "text": "Ivar Antonsen (born April 16, 1946 in Fauske, Norway) is a Norwegian jazz pianist and composer and had his debut at the Oslo jazz scene in 1967 together with Jan Garbarek, Palle Mikkelborg, Arild Andersen, and Espen Rud."
+      },
+      {
+        "pid": "12",
+        "title": "Pope–Leighey House",
+        "text": "The Pope–Leighey House, formerly known as the \"Loren Pope Residence\", is a suburban home in Virginia designed by Frank Lloyd Wright. The house, which belongs to the National Trust for Historic Preservation, has been relocated twice and sits on the grounds of Woodlawn Plantation, Alexandria, Virginia. Along with the Andrew B. Cooke House and the Luis Marden House, it is one of the three homes in Virginia designed by Frank Lloyd Wright."
+      },
+      {
+        "pid": "13",
+        "title": "Ward Brothers' House and Shop",
+        "text": "The Ward Brothers' House and Shop is a historic home located at Crisfield, Somerset County, Maryland, United States. It consists of a two-story, two-bay, one-room plan frame dwelling built around 1880, and the brothers' barber shop, a composite building composed of individual structures grouped together behind a long false front. The brothers Lemuel T. Ward, Jr. (1896-1985) and Steve Ward (1895-1976) are recognized as the fathers of the modern movement in decorative wildlife, or decoy, carving in America."
+      },
+      {
+        "pid": "14",
+        "title": "We Belong Together",
+        "text": "The song's music video was filmed as a two - part story with ``It's Like That '', which featured Carey at her bachelorette party. The video for`` We Belong Together'' is a continuation focusing on Carey's wedding to an older and powerful man and ends with the singer eloping with her ex-lover. Rumors arose of the video's connection to her 1993 marriage to Tommy Mottola. Carey performed the song on several award shows and television appearances around the world, namely MTV Movie Awards, MTV Video Music Awards, Macy's Fourth of July Parade, The Oprah Winfrey Show and the 48th Grammy Awards. In Europe the song was performed at the Live 8 charity concert, the Fashion Rocks in Monaco, and the German Bambi Awards. Carey performed the song on both her Adventures of Mimi and Angels Advocate Tours."
+      },
+      {
+        "pid": "15",
+        "title": "Almost Home (Mariah Carey song)",
+        "text": "\"Almost Home\" is a song recorded by American singer and songwriter Mariah Carey. It is the main track from the 2013 Walt Disney Pictures film \"Oz the Great and Powerful\". Commissioned by Disney, Simone Porter, Justin Gray, and Lindsey Ray wrote the bulk of the record. When Carey signed on to sing the song, she and Stargate's Tor Erik Hermansen and Mikkel Eriksen would later change it a bit and ultimately, complete it. On February 6, 2013, it was announced that Mariah Carey had recorded the song for the Disney film with production team Stargate, and that it would be released through digital download on February 19, 2013."
+      },
+      {
+        "pid": "16",
+        "title": "Franklin and Amelia Walton House",
+        "text": "The Franklin and Amelia Walton House is a Prairie School style bungalow built in 1916 in Centerville, Utah, United States. The home remains in almost original condition, including original kitchen cabinets, push button light switches, original woodwork, casement windows and hardware. The home was listed on the National Register of Historic Places in 1997 and is currently in use as a private residence."
+      }
+    ]
+  },
+  {
+    "audit_id": "AUDIT-49",
+    "question": "What is the highest point at which it can be found in the country where Pakwach is located?",
+    "gold_answer": "1,400 metres",
+    "passages": [
+      {
+        "pid": "11",
+        "title": "Green-breasted pitta",
+        "text": "It is found in Cameroon, Central African Republic, Republic of the Congo, DRC, Gabon, and Uganda.  Its natural habitat is subtropical or tropical moist lowland forests. In Uganda however, it occurs at altitudes between 1,100 and 1,400 metres."
+      },
+      {
+        "pid": "12",
+        "title": "Franz Josef Land",
+        "text": "Eighty-five percent of the archipelago is glaciated, with large unglaciated areas being located on the largest islands and many of the smallest islands. The islands have a combined coastline of 4,425 kilometers (2,750 mi). Compared to other Arctic archipelagos, Franz Josef Land has a high dissection rate of 3.6 square kilometers per coastline kilometer. Cape Fligely on Rudolf Island is the northernmost point of the Eastern Hemisphere. The highest elevations are found in the eastern group, with the highest point located on Wiener Neustadt Land, 670 meters (2,200 ft) above mean sea level."
+      },
+      {
+        "pid": "13",
+        "title": "Punta Marguareis",
+        "text": "The Punta Marguareis (It) or Pointe Marguareis (Fr) is a mountain in the Ligurian Alps, on the boundary between Italy and France; It is the highest peak of the Ligurian Alps."
+      },
+      {
+        "pid": "14",
+        "title": "Pakwach",
+        "text": "Pakwach is a town in the Northern Region of Uganda. It is the main commercial, political and administrative center of Pakwach District."
+      },
+      {
+        "pid": "15",
+        "title": "Thabana Ntlenyana",
+        "text": "Thabana Ntlenyana, which literally means \"Beautiful little mountain\" in Sesotho, is the highest point in Lesotho and the highest mountain in southern Africa. It is situated on the Mohlesi ridge of the Drakensberg/Maloti Mountains, north of Sani Pass. It stands at high."
+      },
+      {
+        "pid": "16",
+        "title": "Nassacher Höhe",
+        "text": "Nassacher Höhe is a mountain of Bavaria, Germany. The highest point of the Hassberge. It is 512 m above NN."
+      }
+    ]
+  }
+]

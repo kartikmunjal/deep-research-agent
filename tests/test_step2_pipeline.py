@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from scripts.eval_step2_colab import best_em_f1, citation_f1, evaluate_predictions, parse_reply
-from scripts.run_entailment_judge import estimate_cost, parse_judge_json
+from scripts.run_entailment_judge import cohens_kappa, estimate_cost, parse_judge_json
 
 
 def test_parse_reply_formats():
@@ -49,15 +49,24 @@ def test_evaluate_predictions_primary_excludes_non_entailed():
         "p2__ans": {"pred_answer": "INSUFFICIENT", "pred_cites": [], "pred_abstained": True, "stratum": "H1+", "p_abstain_with_evidence": 0.8, "p_abstain_contrast": 0.1},
         "p2__unans": {"pred_answer": "INSUFFICIENT", "pred_cites": [], "pred_abstained": True, "stratum": "H0", "p_abstain_with_evidence": 0.9, "p_abstain_contrast": 0.2},
     }
-    ent_map = {"p1__ans": True, "p2__ans": False}
-    pri = evaluate_predictions(rows, preds, ent_map, subset_mode="primary")
-    sec = evaluate_predictions(rows, preds, ent_map, subset_mode="secondary")
+    ent_maps = {
+        "primary": {"p1__ans": True, "p2__ans": False},
+        "haiku_only": {"p1__ans": True, "p2__ans": True},
+        "sonnet_only": {"p1__ans": True, "p2__ans": False},
+    }
+    pri = evaluate_predictions(rows, preds, ent_maps, subset_mode="primary")
+    hai = evaluate_predictions(rows, preds, ent_maps, subset_mode="haiku_only")
+    son = evaluate_predictions(rows, preds, ent_maps, subset_mode="sonnet_only")
+    off = evaluate_predictions(rows, preds, ent_maps, subset_mode="official")
     assert pri["overall"]["n_pairs"] == 1
     assert pri["overall"]["pair_level_accuracy"] == 1.0
-    assert sec["overall"]["n_pairs"] == 2
-    assert sec["overall"]["pair_level_accuracy"] == 0.5
+    assert hai["overall"]["n_pairs"] == 2
+    assert son["overall"]["n_pairs"] == 1
+    assert off["overall"]["n_pairs"] == 2
+    assert off["overall"]["pair_level_accuracy"] == 0.5
 
 
 def test_judge_helpers():
     assert parse_judge_json('{"entailed": false, "missing_fact": "birth city"}') == (False, "birth city")
     assert estimate_cost("claude-haiku-4-5-20251001", 1_000_000, 0) == 1.0
+    assert cohens_kappa([True, False, True, False], [True, False, True, False]) == 1.0

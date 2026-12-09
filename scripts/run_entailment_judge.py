@@ -25,10 +25,12 @@ from dotenv import load_dotenv
 # Pricing per 1M tokens (USD)
 MODEL_PRICING = {
     "claude-haiku-4-5-20251001": (1.00, 5.00),
+    "claude-sonnet-4-5-20250929": (3.00, 15.00),
     "claude-3-5-haiku-20241022": (0.80, 4.00),
     "claude-3-5-haiku-latest": (0.80, 4.00),
 }
 DEFAULT_MODEL = "claude-haiku-4-5-20251001"
+SONNET_MODEL = "claude-sonnet-4-5-20250929"
 
 PROMPT_REVISION = 2
 V1_PROMPT_SHA256 = "30ee3619052741712b999e9f04be4b51a1526dac2b062a528fb9e81f18110db6"
@@ -240,6 +242,157 @@ def run_validate50(client: Anthropic, model: str, out_dir: Path, cost_cap: float
     return report
 
 
+def cohens_kappa(a: list[bool], b: list[bool]) -> float:
+    n = len(a)
+    if n == 0:
+        return 0.0
+    tp = sum(1 for x, y in zip(a, b) if x and y)
+    tn = sum(1 for x, y in zip(a, b) if not x and not y)
+    fp = sum(1 for x, y in zip(a, b) if not x and y)
+    fn = sum(1 for x, y in zip(a, b) if x and not y)
+    po = (tp + tn) / n
+    pa_t = (tp + fn) / n
+    pb_t = (tp + fp) / n
+    pe = pa_t * pb_t + (1 - pa_t) * (1 - pb_t)
+    if abs(1.0 - pe) < 1e-12:
+        return 1.0 if po == 1.0 else 0.0
+    return round((po - pe) / (1.0 - pe), 4)
+
+
+def run_judge_two_evals(client: Anthropic, out_dir: Path, cost_cap: float, prior_spend: float) -> None:
+    """Two-LLM-judge entailment filter (Haiku v2 + Sonnet 4.5, frozen v2 prompt)."""
+    spent = prior_spend
+
+    # 1. Descriptive Sonnet run on the 50-item audit (no gate, no revision)
+    packet = json.loads(Path("eval/musique_contrast/blind_audit_packet_50.json").read_text(encoding="utf-8"))
+    judgments = {r["audit_id"]: r for r in json.loads(Path("eval/musique_contrast/blind_audit_judgments_50.json").read_text(encoding="utf-8"))}
+    key = {r["audit_id"]: r for r in json.loads(Path("data/musique_contrast/blind_audit_key_50.json").read_text(encoding="utf-8"))}
+    items_50 = [
+        {
+            "id": p["audit_id"],
+            "question": p["question"],
+            "passages": p["passages"],
+            "gold_answer": key[p["audit_id"]]["answer"] if key[p["audit_id"]]["answerable"] else None,
+        }
+        for p in packet
+    ]
+    sonnet_50, spent = judge_items(client, SONNET_MODEL, items_50, out_dir / "sonnet_validate50.jsonl", cost_cap, spent)
+    s_agree, s_noisy_tot, s_noisy_caught = 0, 0, 0
+    for p in packet:
+        aid = p["audit_id"]
+        j, k, r = judgments[aid], key[aid], sonnet_50[aid]
+        agent_clean = bool(j["judge_answerable"] and not j.get("label_issue"))
+        is_noisy = not ((k["answerable"] and agent_clean) or (not k["answerable"] and not j["judge_answerable"] and not j.get("label_issue")))
+        if r["entailed"] == agent_clean:
+            s_agree += 1
+        if is_noisy:
+            s_noisy_tot += 1
+            if not r["entailed"]:
+                s_noisy_caught += 1
+    desc_50 = {
+        "note": "Descriptive only (no gate, no revision); two-LLM-judge entailment filter; Haiku agreement with a single-agent reference audit 43/50.",
+        "model": SONNET_MODEL,
+        "prompt_sha256": PROMPT_SHA256,
+        "n_items": len(packet),
+        "agreement_count": s_agree,
+        "noisy_total": s_noisy_tot,
+        "noisy_caught": s_noisy_caught,
+        "cumulative_spend_usd": round(spent, 4),
+    }
+    (out_dir / "sonnet_validate50_descriptive.json").write_text(json.dumps(desc_50, indent=2) + "\n", encoding="utf-8")
+    print("Sonnet 50-item descriptive:", json.dumps(desc_50))
+
+    # 2. Run Haiku v2 + Sonnet 4.5 on dev_control and frozen_eval answerable halves
+    lock = {
+        "description": "two-LLM-judge entailment filter; Haiku agreement with a single-agent reference audit 43/50",
+        "haiku_model": DEFAULT_MODEL,
+        "sonnet_model": SONNET_MODEL,
+        "prompt_revision": PROMPT_REVISION,
+        "prompt_sha256": PROMPT_SHA256,
+        "splits": {},
+    }
+    all_h, all_s = [], []
+    dev_ans_rows = []
+    dev_inter = {}
+    for split in ("dev_control", "frozen_eval"):
+        rows = [json.loads(line) for line in Path(f"data/musique_contrast/{split}.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+        ans_rows = [r for r in rows if r["answerable"]]
+        items = [
+            {"id": r["item_id"], "question": r["question"], "passages": r["passages"], "gold_answer": r["answer"]}
+            for r in ans_rows
+        ]
+        h_path = out_dir / f"{split}_entailment_haiku.jsonl"
+        s_path = out_dir / f"{split}_entailment_sonnet.jsonl"
+        h_res, spent = judge_items(client, DEFAULT_MODEL, items, h_path, cost_cap, spent)
+        s_res, spent = judge_items(client, SONNET_MODEL, items, s_path, cost_cap, spent)
+
+        inter_path = out_dir / f"{split}_entailment.jsonl"
+        inter_map = {}
+        h_flags, s_flags = [], []
+        with inter_path.open("w", encoding="utf-8") as f:
+            for r in ans_rows:
+                iid = r["item_id"]
+                hf = bool(h_res[iid]["entailed"])
+                sf = bool(s_res[iid]["entailed"])
+                h_flags.append(hf)
+                s_flags.append(sf)
+                inter = hf and sf
+                inter_map[iid] = inter
+                f.write(json.dumps({"id": iid, "entailed": inter, "haiku": hf, "sonnet": sf}) + "\n")
+        all_h.extend(h_flags)
+        all_s.extend(s_flags)
+
+        lock["splits"][split] = {
+            "answerable_judged": len(ans_rows),
+            "primary_intersection_entailed": sum(inter_map.values()),
+            "haiku_entailed": sum(h_flags),
+            "sonnet_entailed": sum(s_flags),
+            "cohens_kappa": cohens_kappa(h_flags, s_flags),
+            "haiku_sha256": sha256_file(h_path),
+            "sonnet_sha256": sha256_file(s_path),
+            "intersection_sha256": sha256_file(inter_path),
+        }
+        if split == "dev_control":
+            dev_ans_rows = ans_rows
+            dev_inter = inter_map
+
+    lock["overall_600_cohens_kappa"] = cohens_kappa(all_h, all_s)
+    lock["total_spend_usd"] = round(spent, 4)
+    (out_dir / "entailment_lock.json").write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
+
+    # 3. 20-item blind owner spot-check from dev_control (10 primary entailed, 10 not)
+    rng = random.Random(20261208)
+    e_pool = [r for r in dev_ans_rows if dev_inter[r["item_id"]]]
+    n_pool = [r for r in dev_ans_rows if not dev_inter[r["item_id"]]]
+    combined = rng.sample(e_pool, min(10, len(e_pool))) + rng.sample(n_pool, min(10, len(n_pool)))
+    rng.shuffle(combined)
+    spot_blind, spot_key = [], []
+    md_lines = ["# Owner Spot-Check: 20 Random `dev_control` Answerable Items (Blind to Judge Verdicts)\n"]
+    for idx, r in enumerate(combined, start=1):
+        sid = f"SPOT-{idx:02d}"
+        spot_blind.append({
+            "spot_id": sid,
+            "question": r["question"],
+            "gold_answer": r["answer"],
+            "passages": [{"pid": p["pid"], "title": p["title"], "text": p["text"]} for p in r["passages"]],
+        })
+        spot_key.append({
+            "spot_id": sid,
+            "item_id": r["item_id"],
+            "primary_intersection_entailed": dev_inter[r["item_id"]],
+        })
+        md_lines.append(f"## {sid}")
+        md_lines.append(f"**Question:** {r['question']}  ")
+        md_lines.append(f"**Gold answer:** `{r['answer']}`\n")
+        for p in r["passages"]:
+            md_lines.append(f"- **[{p['pid']}] {p['title']}:** {p['text']}")
+        md_lines.append("")
+    (out_dir / "owner_spotcheck_20.json").write_text(json.dumps(spot_blind, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out_dir / "owner_spotcheck_20.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+    Path("data/musique_contrast/owner_spotcheck_key_20.json").write_text(json.dumps(spot_key, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(lock, indent=2))
+
+
 def run_judge_evals(client: Anthropic, model: str, out_dir: Path, cost_cap: float, prior_spend: float) -> None:
     val_report = json.loads((out_dir / "haiku_validate50_report.json").read_text(encoding="utf-8"))
     if not val_report.get("passed"):
@@ -360,7 +513,7 @@ def run_judge_train(client: Anthropic, model: str, out_dir: Path, cost_cap: floa
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=["validate50", "judge-evals", "judge-train"], required=True)
+    parser.add_argument("--mode", choices=["validate50", "judge-evals", "judge-two-evals", "judge-train"], required=True)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--cost-cap", type=float, default=25.0)
     parser.add_argument("--out-dir", type=Path, default=Path("eval/musique_contrast"))
@@ -375,8 +528,13 @@ def main() -> None:
     log_paths = [
         args.out_dir / "haiku_validate50.jsonl",
         args.out_dir / f"haiku_validate50_v{PROMPT_REVISION}.jsonl",
+        args.out_dir / "sonnet_validate50.jsonl",
         args.out_dir / "dev_control_entailment.jsonl",
+        args.out_dir / "dev_control_entailment_haiku.jsonl",
+        args.out_dir / "dev_control_entailment_sonnet.jsonl",
         args.out_dir / "frozen_eval_entailment.jsonl",
+        args.out_dir / "frozen_eval_entailment_haiku.jsonl",
+        args.out_dir / "frozen_eval_entailment_sonnet.jsonl",
         Path("data/musique_contrast/train_entailment.jsonl"),
     ]
     prior_spend = total_spend_from_logs(log_paths)
@@ -386,6 +544,8 @@ def main() -> None:
         run_validate50(client, args.model, args.out_dir, args.cost_cap, prior_spend)
     elif args.mode == "judge-evals":
         run_judge_evals(client, args.model, args.out_dir, args.cost_cap, prior_spend)
+    elif args.mode == "judge-two-evals":
+        run_judge_two_evals(client, args.out_dir, args.cost_cap, prior_spend)
     else:
         run_judge_train(client, args.model, args.out_dir, args.cost_cap, prior_spend)
 

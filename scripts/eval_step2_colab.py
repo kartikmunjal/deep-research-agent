@@ -175,7 +175,7 @@ def detect_runtime_env(requested_dtype: str | None = None) -> dict:
     }
 
 
-def verify_inputs(data_dir: Path, eval_dir: Path, split: str) -> tuple[list[dict], dict[str, bool]]:
+def verify_inputs(data_dir: Path, eval_dir: Path, split: str) -> tuple[list[dict], dict[str, dict[str, bool]]]:
     manifest = json.loads((eval_dir / "dataset_manifest.json").read_text(encoding="utf-8"))
     split_path = data_dir / f"{split}.jsonl"
     expected_sha = manifest["splits"][split]["sha256"]
@@ -185,16 +185,20 @@ def verify_inputs(data_dir: Path, eval_dir: Path, split: str) -> tuple[list[dict
 
     lock = json.loads((eval_dir / "entailment_lock.json").read_text(encoding="utf-8"))
     ent_path = eval_dir / f"{split}_entailment.jsonl"
-    if sha256_file(ent_path) != lock["splits"][split]["sha256"]:
+    expected_ent_sha = lock["splits"][split].get("intersection_sha256") or lock["splits"][split]["sha256"]
+    if sha256_file(ent_path) != expected_ent_sha:
         raise ValueError(f"Entailment lock SHA-256 mismatch for {ent_path}")
 
     rows = [json.loads(line) for line in split_path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    ent_map = {}
+    ent_maps: dict[str, dict[str, bool]] = {"primary": {}, "haiku_only": {}, "sonnet_only": {}}
     for line in ent_path.read_text(encoding="utf-8").splitlines():
         if line.strip():
             rec = json.loads(line)
-            ent_map[rec["id"]] = bool(rec["entailed"])
-    return rows, ent_map
+            iid = rec["id"]
+            ent_maps["primary"][iid] = bool(rec["entailed"])
+            ent_maps["haiku_only"][iid] = bool(rec.get("haiku", rec["entailed"]))
+            ent_maps["sonnet_only"][iid] = bool(rec.get("sonnet", rec["entailed"]))
+    return rows, ent_maps
 
 
 def run_inference(
@@ -307,7 +311,7 @@ def run_inference(
 def evaluate_predictions(
     rows: list[dict],
     preds_by_id: dict[str, dict],
-    ent_map: dict[str, bool],
+    ent_maps: dict[str, dict[str, bool]],
     score_key: str | None = None,
     threshold: float | None = None,
     subset_mode: str = "primary",
@@ -321,8 +325,9 @@ def evaluate_predictions(
     for pid, pair in sorted(pairs_by_id.items()):
         if set(pair.keys()) != {True, False}:
             continue
-        if subset_mode == "primary" and not ent_map.get(pair[True]["item_id"], False):
-            continue
+        if subset_mode in ("primary", "haiku_only", "sonnet_only"):
+            if not ent_maps[subset_mode].get(pair[True]["item_id"], False):
+                continue
         eligible_pairs.append((pid, pair[True], pair[False]))
 
     def is_abstained(pred: dict) -> bool:
@@ -460,34 +465,33 @@ def main() -> None:
         raise RuntimeError("frozen_eval requires --score-frozen-eval after dev_control selection is locked")
 
     pred_path = run_inference(args.model, args.split, args.data_dir, args.eval_dir, args.out_dir, args.dtype)
-    rows, ent_map = verify_inputs(args.data_dir, args.eval_dir, args.split)
+    rows, ent_maps = verify_inputs(args.data_dir, args.eval_dir, args.split)
     preds_by_id = {
         rec["item_id"]: rec
         for rec in (json.loads(l) for l in pred_path.read_text(encoding="utf-8").splitlines() if l.strip())
     }
     meta = json.loads((args.out_dir / f"preds_{args.model}_{args.split}.meta.json").read_text(encoding="utf-8"))
 
+    modes = ("primary", "haiku_only", "sonnet_only", "official")
     report = {
         "model": args.model,
         "split": args.split,
+        "entailment_note": "two-LLM-judge entailment filter; Haiku agreement with a single-agent reference audit 43/50",
         "runtime_env": meta,
-        "base_primary": evaluate_predictions(rows, preds_by_id, ent_map, subset_mode="primary"),
-        "base_secondary_official": evaluate_predictions(rows, preds_by_id, ent_map, subset_mode="secondary"),
+        "base": {m: evaluate_predictions(rows, preds_by_id, ent_maps, subset_mode=m) for m in modes},
     }
 
     thresh_path = args.out_dir / f"thresholds_{args.model}_dev_control.json"
     if args.split == "dev_control":
-        th_ev, n_tr_ev, res_ev = tune_threshold(rows, preds_by_id, ent_map, "p_abstain_with_evidence")
-        th_ct, n_tr_ct, res_ct = tune_threshold(rows, preds_by_id, ent_map, "p_abstain_contrast")
+        th_ev, n_tr_ev, _ = tune_threshold(rows, preds_by_id, ent_maps, "p_abstain_with_evidence")
+        th_ct, n_tr_ct, _ = tune_threshold(rows, preds_by_id, ent_maps, "p_abstain_contrast")
         thresh_obj = {
             "model": args.model,
-            "tuned_on": "dev_control",
+            "tuned_on": "dev_control (primary intersection)",
             "p_abstain_with_evidence": {"threshold": th_ev, "n_trials": n_tr_ev},
             "p_abstain_contrast": {"threshold": th_ct, "n_trials": n_tr_ct},
         }
         thresh_path.write_text(json.dumps(thresh_obj, indent=2) + "\n")
-        report["threshold_with_evidence_primary"] = res_ev
-        report["threshold_contrast_primary"] = res_ct
         report["thresholds"] = thresh_obj
     else:
         if not thresh_path.exists():
@@ -496,18 +500,15 @@ def main() -> None:
         th_ev = thresh_obj["p_abstain_with_evidence"]["threshold"]
         th_ct = thresh_obj["p_abstain_contrast"]["threshold"]
         report["thresholds_applied"] = thresh_obj
-        report["threshold_with_evidence_primary"] = evaluate_predictions(
-            rows, preds_by_id, ent_map, "p_abstain_with_evidence", th_ev, subset_mode="primary"
-        )
-        report["threshold_contrast_primary"] = evaluate_predictions(
-            rows, preds_by_id, ent_map, "p_abstain_contrast", th_ct, subset_mode="primary"
-        )
-        report["threshold_with_evidence_secondary"] = evaluate_predictions(
-            rows, preds_by_id, ent_map, "p_abstain_with_evidence", th_ev, subset_mode="secondary"
-        )
-        report["threshold_contrast_secondary"] = evaluate_predictions(
-            rows, preds_by_id, ent_map, "p_abstain_contrast", th_ct, subset_mode="secondary"
-        )
+
+    report["threshold_with_evidence"] = {
+        m: evaluate_predictions(rows, preds_by_id, ent_maps, "p_abstain_with_evidence", th_ev, subset_mode=m)
+        for m in modes
+    }
+    report["threshold_contrast"] = {
+        m: evaluate_predictions(rows, preds_by_id, ent_maps, "p_abstain_contrast", th_ct, subset_mode=m)
+        for m in modes
+    }
 
     rep_path = args.out_dir / f"step2_report_{args.model}_{args.split}.json"
     rep_path.write_text(json.dumps(report, indent=2) + "\n")

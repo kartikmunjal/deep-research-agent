@@ -1,8 +1,8 @@
-# Review and Status: Shortcut Probe Gate (Pre-Step 2)
+# Review and Status: Entailment Judge Validation Gate
 
 Date: 2026-12-08  
 Repo: `/Users/kartikmunjal/Downloads/deep-research-agent`  
-Status: **STOPPED before Haiku entailment judge and Step 2 (shortcut probe failed `<= 0.65` gate).**
+Status: **STOPPED before `judge-evals` and Step 2 (`validate50` failed twice: v1 `42/50`, v2 `43/50`).**
 
 ---
 
@@ -11,44 +11,43 @@ Status: **STOPPED before Haiku entailment judge and Step 2 (shortcut probe faile
 | Gate / Step | Status | Key Result / Artifact |
 |---|---|---|
 | Step 0: Park cohort & freeze prior sets | **Done** | [`PARKED.md`](PARKED.md) |
-| Step 1: MuSiQue-Full contrast splits (`k_total=6, <=1024`) | **Built** | [`eval/musique_contrast/dataset_manifest.json`](eval/musique_contrast/dataset_manifest.json) |
-| Step 1: Blind 50-item noise audit (agent-judged, single judge) | **Done** | `10/50 = 20.0%` noise (95% CI `[11.2%, 33.0%]`), [`blind_audit_report_50.json`](eval/musique_contrast/blind_audit_report_50.json) |
-| **Shortcut probe on `dev_control`** | **FAILED (`> 0.65`)** | **OOF AUROC `0.7312` (95% CI `[0.7015, 0.7617]`)**, [`shortcut_probe_dev_control.json`](eval/musique_contrast/shortcut_probe_dev_control.json) |
-| Haiku entailment judge (50-item validation + `dev_control`/`frozen_eval`) | **Paused** | `ANTHROPIC_API_KEY` verified; $0 spent |
-| Step 2: Base + sufficiency baselines (`0.5B` & `1.5B`) | **Paused** | `norgate` RTX 3070 currently at `5,284 / 8,192 MiB`, `92%` util |
+| Step 1: MuSiQue-Full contrast splits (`k_total=6, <=1024`) | **Locked** | [`eval/musique_contrast/dataset_manifest.json`](eval/musique_contrast/dataset_manifest.json) |
+| Step 1: Option B amendment & `H0`/`H1+` strata | **Locked** | [`eval/musique_contrast/AMENDMENT_AND_PREREG.md`](eval/musique_contrast/AMENDMENT_AND_PREREG.md), [`strata_counts.json`](eval/musique_contrast/strata_counts.json) |
+| **Haiku entailment judge `validate50` (`v1` & `v2`)** | **FAILED (`< 45/50`)** | **v1: `42/50` (`8/10` noisy); v2: `43/50` (`7/10` noisy); `$0.0759` spent** |
+| `judge-evals` (`dev_control` + `frozen_eval`) | **Blocked** | Waiting on `validate50` decision |
+| Step 2: Colab baselines (`0.5B` & `1.5B`) | **Blocked** | Waiting on `judge-evals` |
 
 ---
 
-## 2. Shortcut Probe Results & Diagnosis
+## 2. Entailment Judge Validation Results (`claude-haiku-4-5-20251001`)
 
-Ran 5-fold pair-grouped L2 logistic regression ([`scripts/run_shortcut_probe.py`](scripts/run_shortcut_probe.py)) on `dev_control` (`600` rows / `300` pairs, `N_trials = 1`, 2,000-resample pair-clustered bootstrap CI):
+Validated against the 50-item blind audit (*agent-judged, single judge*; [`blind_audit_report_50.json`](eval/musique_contrast/blind_audit_report_50.json)). Gate requires **`>= 45/50` agreement** AND **`>= 7/10` noisy items caught**, with at most **one** prompt revision.
 
-| Feature / Model | AUROC | 95% Bootstrap CI | Gate (`<= 0.65`) |
-|---|---:|---|---|
-| **Combined 4-feature logistic regression (OOF)** | **0.7312** | **`[0.7015, 0.7617]`** | **FAIL** |
-| `prompt_tokens` | 0.5444 | — | — |
-| `mean_q_p_overlap` | 0.5930 | — | — |
-| `max_q_p_overlap` | 0.6156 | — | — |
-| `entity_title_hits` | **0.6900** | — | — |
+| Run | Prompt SHA-256 | Agreement (gate `>= 45/50`) | Noisy Caught (gate `>= 7/10`) | Cumulative Spend | Result |
+|---|---|---:|---:|---:|---|
+| `v1` | `30ee3619052741712b999e9f04be4b51a1526dac2b062a528fb9e81f18110db6` | 42 / 50 (84.0%) | 8 / 10 | $0.0644 | **FAIL** |
+| `v2` | `0fe65a732dc6bd33e0fcd6c8dedac3d06ce90c272bafbfd81a26052229bfa41f` | 43 / 50 (86.0%) | 7 / 10 | $0.0759 | **FAIL** |
 
-### Written Diagnosis
-- `entity_title_hits` is `0` on **`34/300` (`11.3%`)** of `answerable` items vs **`121/300` (`40.3%`)** of `unanswerable` items.
-- Breakdown of `entity_title_hits` on `dev_control` unanswerables by supporting-paragraph count (`n_supp`):
-  - `n_supp = 0` (`71` items): `60/71` (`84.5%`) have `0` entity-title hits.
-  - `n_supp = 1` (`146` items): `43/146` (`29.5%`) have `0` entity-title hits (`90/146` have `1` hit).
-  - `n_supp >= 2` (`83` items): `18/83` (`21.7%`) have `0` entity-title hits.
-- **Root cause:** In MuSiQue-Full, many unanswerable halves drop the **1st-hop** supporting paragraph (whose title matches the entity named in the question), whereas answerable halves always retain it. While missing a named entity's passage is a legitimate reason a question is unanswerable, it also exposes a surface cue (`entity_title_hits == 0 -> abstain`) that bypasses reading paragraph bodies.
+### `v2` Disagreements (7 items)
+
+- **4 false negatives on `agent_clean_entailed=true`:**
+  1. `AUDIT-09`: Refused `[15]` (`86–91%` U.S. energy self-sufficiency) as establishing U.S. oil origin (`parse_fallback`).
+  2. `AUDIT-15`: Refused `2nd Rebbe` (`[12]`) → `3rd Rebbe` (`[15]`) succession without an explicit `"succeeded"` sentence.
+  3. `AUDIT-33`: Misread `"fictional work Doctor Fate exists in"` as requiring Doctor Fate itself to be a standalone work written by Alfred Gough.
+  4. `AUDIT-47`: Refused `"songwriter ... changed and completed"` in `[15]` as `"composer"`.
+- **3 false positives on noisy items:**
+  5. `AUDIT-06`: Accepted `"Norwegian playwright"` (`[13]`) as entailing `"Norway"` citizenship.
+  6. `AUDIT-31`: Used world knowledge (`"Havana cigars"` in `[11]` + `"Cuba"` in `[12]`) without a passage stating Havana is Cuba's capital.
+  7. `AUDIT-49`: Accepted ungrounded pronoun `"it"` in the composed question.
 
 ---
 
-## 3. One-Revision Options (Decision Requested)
+## 3. Decision Options (Awaiting Your Sign-Off)
 
-Per the throughput rule (one revision max per failed gate):
-
-1. **Option A — One revision to mitigate missing-title negatives, then re-probe:**
-   - Filter out `n_supp == 0` unanswerables (where 84.5% have 0 title hits; `229/300` pairs in `dev_control` have `n_supp >= 1`, out of `819` clean dev pairs total) and/or prefer distractors with higher question-title overlap, rebuild `train`/`dev_control`/`frozen_eval` (verifying `300 + 300` component-disjoint packing), and re-run the shortcut probe once.
-   - If the revised probe passes (`<= 0.65`), lock `k_total = 6` and proceed to the Haiku entailment judge and Step 2.
-2. **Option B — Waive the `0.65` gate and stratify:**
-   - Accept `AUROC = 0.7312` as an inherent property of MuSiQue-Full distractor negatives, lock `k_total = 6` as-is, and proceed immediately to the Haiku entailment judge and Step 2 while reporting `entity_title_hits == 0` vs `>= 1` strata separately.
-
-*(Environment: `norgate` RTX 3070 is currently running your existing jobs at `92%` GPU utilization, `5,284 / 8,192 MiB` VRAM.)*
+1. **Option 1 — Upgrade judge model for `dev_control` + `frozen_eval` only (skip `train`):**
+   - Run `validate50` with **Claude Sonnet** (`claude-sonnet-4-5-20250929` or `claude-sonnet-4-20250514`) using the frozen `v2` prompt.
+   - Estimated cost for `validate50` + `600` eval calls (`dev_control` + `frozen_eval`): ~**\$2.50–\$3.00** (well within the \$25 cap).
+2. **Option 2 — Accept `v2` Haiku (`43/50`, `7/10`) and proceed:**
+   - Waive the 2-item shortfall on `validate50` (noting `4` of `7` disagreements are borderline calls like `AUDIT-06`/`AUDIT-15`), unlock `judge-evals` on `dev_control` + `frozen_eval`, and spot-check the 20-item blind owner packet.
+3. **Option 3 — Drop the entailment layer for Step 2:**
+   - Evaluate Step 2 using official MuSiQue labels only (no judge filter).
