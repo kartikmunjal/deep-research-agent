@@ -150,6 +150,9 @@ def judge_items(
     existing = load_existing(out_path)
     spent = prior_spend
 
+    from anthropic import BadRequestError
+
+    use_temperature = True
     with out_path.open("a", encoding="utf-8") as f:
         for idx, item in enumerate(items, start=1):
             item_id = item["id"]
@@ -161,15 +164,22 @@ def judge_items(
             user_msg = format_user_message(item["question"], item["passages"], item.get("gold_answer"))
             for attempt in range(4):
                 try:
-                    resp = client.messages.create(
+                    kwargs = dict(
                         model=model,
                         max_tokens=512,
-                        temperature=0.0,
                         system=FROZEN_SYSTEM_PROMPT,
                         messages=[{"role": "user", "content": user_msg}],
                     )
+                    if use_temperature:
+                        kwargs["temperature"] = 0.0
+                    resp = client.messages.create(**kwargs)
                     break
-                except Exception as exc:
+                except BadRequestError as exc:
+                    if "temperature" in str(exc) and use_temperature:
+                        use_temperature = False
+                        continue
+                    raise
+                except Exception:
                     if attempt == 3:
                         raise
                     time.sleep(2 ** attempt)
