@@ -39,8 +39,8 @@ FROZEN_SYSTEM_PROMPT = (
     "capital), or relation needed to connect the question to the gold answer is missing "
     "from the passages, or if the question contains an ungrounded pronoun ('it') that "
     "makes the referent ambiguous without guessing, mark entailed=false. "
-    "Respond ONLY with a single JSON object on one line: "
-    '{"entailed": true|false, "missing_fact": "none or brief description"}'
+    "Respond ONLY with a single raw JSON object on one line—no prose, no reasoning, "
+    'and no markdown fences: {"entailed": true|false, "missing_fact": "none or brief description"}'
 )
 PROMPT_SHA256 = hashlib.sha256(FROZEN_SYSTEM_PROMPT.encode("utf-8")).hexdigest()
 
@@ -126,7 +126,7 @@ def judge_items(
                 try:
                     resp = client.messages.create(
                         model=model,
-                        max_tokens=160,
+                        max_tokens=512,
                         temperature=0.0,
                         system=FROZEN_SYSTEM_PROMPT,
                         messages=[{"role": "user", "content": user_msg}],
