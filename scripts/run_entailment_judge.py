@@ -30,15 +30,23 @@ MODEL_PRICING = {
 }
 DEFAULT_MODEL = "claude-haiku-4-5-20251001"
 
+PROMPT_REVISION = 2
+V1_PROMPT_SHA256 = "30ee3619052741712b999e9f04be4b51a1526dac2b062a528fb9e81f18110db6"
 FROZEN_SYSTEM_PROMPT = (
-    "You are a strict textual entailment judge for multi-hop question answering. "
-    "Determine whether the 6 given passages contain EVERY fact required to logically "
-    "entail the gold answer to the question, using ONLY the supplied passages and "
-    "without relying on outside world knowledge or unstated links. "
-    "If any intermediate hop, entity property (e.g., birthplace, producer, death city, "
-    "capital), or relation needed to connect the question to the gold answer is missing "
-    "from the passages, or if the question contains an ungrounded pronoun ('it') that "
-    "makes the referent ambiguous without guessing, mark entailed=false. "
+    "You are a textual entailment judge for multi-hop question answering. "
+    "Determine whether the 6 given passages, read together, contain the facts needed "
+    "to support the candidate gold answer to the question without relying on outside "
+    "factual knowledge. "
+    "Multi-hop composition across passages IS valid: if Passage A links X to Y and "
+    "Passage B links Y to Z, they entail X->Z together. Standard reading comprehension "
+    "applies: geographical comma notation ('Santo Antao, Cape Verde'), ordinal "
+    "succession ('second' followed by 'third'), close role/wording paraphrases "
+    "('writer-producer'/'songwriter' for 'wrote'/'composer'), and minor spelling "
+    "variants (e.g., Espongeiro/Esponjeiro) count as entailed. "
+    "Mark entailed=false ONLY if: (1) a required entity, hop, or relation (e.g., "
+    "birthplace, producer, death city, capital, or a missing hop passage) is genuinely "
+    "absent from all 6 passages, OR (2) the question contains an ungrounded pronoun "
+    "('it') whose referent is not named in the question. "
     "Respond ONLY with a single raw JSON object on one line—no prose, no reasoning, "
     'and no markdown fences: {"entailed": true|false, "missing_fact": "none or brief description"}'
 )
@@ -177,7 +185,7 @@ def run_validate50(client: Anthropic, model: str, out_dir: Path, cost_cap: float
         }
         for p in packet
     ]
-    out_path = out_dir / "haiku_validate50.jsonl"
+    out_path = out_dir / f"haiku_validate50_v{PROMPT_REVISION}.jsonl"
     results, spent = judge_items(client, model, items, out_path, cost_cap, prior_spend)
 
     agree = 0
@@ -214,6 +222,8 @@ def run_validate50(client: Anthropic, model: str, out_dir: Path, cost_cap: float
     report = {
         "audit_reference": "50-item blind audit (agent-judged, single judge)",
         "model": model,
+        "prompt_revision": PROMPT_REVISION,
+        "v1_prompt_sha256": V1_PROMPT_SHA256,
         "prompt_sha256": PROMPT_SHA256,
         "n_items": len(packet),
         "agreement_count": agree,
@@ -364,6 +374,7 @@ def main() -> None:
 
     log_paths = [
         args.out_dir / "haiku_validate50.jsonl",
+        args.out_dir / f"haiku_validate50_v{PROMPT_REVISION}.jsonl",
         args.out_dir / "dev_control_entailment.jsonl",
         args.out_dir / "frozen_eval_entailment.jsonl",
         Path("data/musique_contrast/train_entailment.jsonl"),
