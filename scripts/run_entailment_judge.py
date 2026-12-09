@@ -162,17 +162,24 @@ def judge_items(
                 raise RuntimeError(f"Cost cap ${cost_cap:.2f} reached (spent ${spent:.4f})")
 
             user_msg = format_user_message(item["question"], item["passages"], item.get("gold_answer"))
+            raw_text = ""
+            entailed, missing = False, ""
+            in_tok, out_tok = 0, 0
             for attempt in range(4):
                 try:
                     kwargs = dict(
                         model=model,
-                        max_tokens=512,
+                        max_tokens=1024,
                         system=FROZEN_SYSTEM_PROMPT,
                         messages=[{"role": "user", "content": user_msg}],
                     )
                     if use_temperature:
                         kwargs["temperature"] = 0.0
                     resp = client.messages.create(**kwargs)
+                    raw_text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
+                    in_tok += int(resp.usage.input_tokens)
+                    out_tok += int(resp.usage.output_tokens)
+                    entailed, missing = parse_judge_json(raw_text)
                     break
                 except BadRequestError as exc:
                     if "temperature" in str(exc) and use_temperature:
@@ -184,10 +191,6 @@ def judge_items(
                         raise
                     time.sleep(2 ** attempt)
 
-            raw_text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
-            entailed, missing = parse_judge_json(raw_text)
-            in_tok = int(resp.usage.input_tokens)
-            out_tok = int(resp.usage.output_tokens)
             cost = estimate_cost(model, in_tok, out_tok)
             spent += cost
 
