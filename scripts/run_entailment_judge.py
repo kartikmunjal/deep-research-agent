@@ -26,11 +26,23 @@ from dotenv import load_dotenv
 MODEL_PRICING = {
     "claude-haiku-4-5-20251001": (1.00, 5.00),
     "claude-sonnet-4-5-20250929": (3.00, 15.00),
+    "claude-sonnet-4-6": (3.00, 15.00),
+    "claude-sonnet-5-5": (3.00, 15.00),
     "claude-3-5-haiku-20241022": (0.80, 4.00),
     "claude-3-5-haiku-latest": (0.80, 4.00),
 }
 DEFAULT_MODEL = "claude-haiku-4-5-20251001"
-SONNET_MODEL = "claude-sonnet-4-5-20250929"
+SONNET_MODEL = "auto"
+
+
+def resolve_sonnet_model(client: Anthropic, requested: str = "auto") -> str:
+    if requested and requested != "auto":
+        return requested
+    models = client.models.list(limit=50)
+    sonnets = [m.id for m in models.data if "sonnet" in m.id.lower()]
+    if not sonnets:
+        raise RuntimeError("No active Claude Sonnet model found via client.models.list()")
+    return sonnets[0]
 
 PROMPT_REVISION = 2
 V1_PROMPT_SHA256 = "30ee3619052741712b999e9f04be4b51a1526dac2b062a528fb9e81f18110db6"
@@ -87,7 +99,8 @@ def parse_judge_json(raw_text: str) -> tuple[bool, str]:
 
 
 def estimate_cost(model: str, in_tok: int, out_tok: int) -> float:
-    in_rate, out_rate = MODEL_PRICING.get(model, (1.00, 5.00))
+    default_rates = (3.00, 15.00) if "sonnet" in model.lower() else (1.00, 5.00)
+    in_rate, out_rate = MODEL_PRICING.get(model, default_rates)
     return (in_tok * in_rate + out_tok * out_rate) / 1_000_000.0
 
 
@@ -259,8 +272,10 @@ def cohens_kappa(a: list[bool], b: list[bool]) -> float:
     return round((po - pe) / (1.0 - pe), 4)
 
 
-def run_judge_two_evals(client: Anthropic, out_dir: Path, cost_cap: float, prior_spend: float) -> None:
-    """Two-LLM-judge entailment filter (Haiku v2 + Sonnet 4.5, frozen v2 prompt)."""
+def run_judge_two_evals(client: Anthropic, out_dir: Path, cost_cap: float, prior_spend: float, sonnet_model: str = "auto") -> None:
+    """Two-LLM-judge entailment filter (Haiku v2 + active Sonnet, frozen v2 prompt)."""
+    resolved_sonnet = resolve_sonnet_model(client, sonnet_model)
+    print(f"Resolved Sonnet model: {resolved_sonnet}")
     spent = prior_spend
 
     # 1. Descriptive Sonnet run on the 50-item audit (no gate, no revision)
@@ -276,7 +291,7 @@ def run_judge_two_evals(client: Anthropic, out_dir: Path, cost_cap: float, prior
         }
         for p in packet
     ]
-    sonnet_50, spent = judge_items(client, SONNET_MODEL, items_50, out_dir / "sonnet_validate50.jsonl", cost_cap, spent)
+    sonnet_50, spent = judge_items(client, resolved_sonnet, items_50, out_dir / "sonnet_validate50.jsonl", cost_cap, spent)
     s_agree, s_noisy_tot, s_noisy_caught = 0, 0, 0
     for p in packet:
         aid = p["audit_id"]
@@ -291,7 +306,7 @@ def run_judge_two_evals(client: Anthropic, out_dir: Path, cost_cap: float, prior
                 s_noisy_caught += 1
     desc_50 = {
         "note": "Descriptive only (no gate, no revision); two-LLM-judge entailment filter; Haiku agreement with a single-agent reference audit 43/50.",
-        "model": SONNET_MODEL,
+        "model": resolved_sonnet,
         "prompt_sha256": PROMPT_SHA256,
         "n_items": len(packet),
         "agreement_count": s_agree,
@@ -306,7 +321,7 @@ def run_judge_two_evals(client: Anthropic, out_dir: Path, cost_cap: float, prior
     lock = {
         "description": "two-LLM-judge entailment filter; Haiku agreement with a single-agent reference audit 43/50",
         "haiku_model": DEFAULT_MODEL,
-        "sonnet_model": SONNET_MODEL,
+        "sonnet_model": resolved_sonnet,
         "prompt_revision": PROMPT_REVISION,
         "prompt_sha256": PROMPT_SHA256,
         "splits": {},
@@ -324,7 +339,7 @@ def run_judge_two_evals(client: Anthropic, out_dir: Path, cost_cap: float, prior
         h_path = out_dir / f"{split}_entailment_haiku.jsonl"
         s_path = out_dir / f"{split}_entailment_sonnet.jsonl"
         h_res, spent = judge_items(client, DEFAULT_MODEL, items, h_path, cost_cap, spent)
-        s_res, spent = judge_items(client, SONNET_MODEL, items, s_path, cost_cap, spent)
+        s_res, spent = judge_items(client, resolved_sonnet, items, s_path, cost_cap, spent)
 
         inter_path = out_dir / f"{split}_entailment.jsonl"
         inter_map = {}
@@ -515,6 +530,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["validate50", "judge-evals", "judge-two-evals", "judge-train"], required=True)
     parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument("--sonnet-model", default="auto")
     parser.add_argument("--cost-cap", type=float, default=25.0)
     parser.add_argument("--out-dir", type=Path, default=Path("eval/musique_contrast"))
     args = parser.parse_args()
@@ -545,7 +561,7 @@ def main() -> None:
     elif args.mode == "judge-evals":
         run_judge_evals(client, args.model, args.out_dir, args.cost_cap, prior_spend)
     elif args.mode == "judge-two-evals":
-        run_judge_two_evals(client, args.out_dir, args.cost_cap, prior_spend)
+        run_judge_two_evals(client, args.out_dir, args.cost_cap, prior_spend, args.sonnet_model)
     else:
         run_judge_train(client, args.model, args.out_dir, args.cost_cap, prior_spend)
 
