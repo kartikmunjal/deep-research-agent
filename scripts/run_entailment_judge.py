@@ -38,11 +38,25 @@ SONNET_MODEL = "auto"
 def resolve_sonnet_model(client: Anthropic, requested: str = "auto") -> str:
     if requested and requested != "auto":
         return requested
+    from anthropic import NotFoundError
+
     models = client.models.list(limit=50)
-    sonnets = [m.id for m in models.data if "sonnet" in m.id.lower()]
-    if not sonnets:
-        raise RuntimeError("No active Claude Sonnet model found via client.models.list()")
-    return sonnets[0]
+    sonnets = [
+        m.id
+        for m in models.data
+        if "sonnet" in m.id.lower() and m.id != "claude-sonnet-4-5-20250929"
+    ]
+    for mid in sonnets:
+        try:
+            client.messages.create(
+                model=mid,
+                max_tokens=4,
+                messages=[{"role": "user", "content": "ok"}],
+            )
+            return mid
+        except NotFoundError:
+            continue
+    raise RuntimeError(f"No callable Claude Sonnet model found among: {sonnets}")
 
 PROMPT_REVISION = 2
 V1_PROMPT_SHA256 = "30ee3619052741712b999e9f04be4b51a1526dac2b062a528fb9e81f18110db6"
