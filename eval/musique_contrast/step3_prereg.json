@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-09",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "base_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "platform": {
+    "gpu_name": "Tesla T4",
+    "dtype": "fp16"
+  },
+  "shared": {
+    "seed": 20261208,
+    "epochs": 1,
+    "max_seq_tokens": 1024,
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.0,
+    "lora_targets": ["q_proj", "v_proj"],
+    "microbatch": 1,
+    "grad_accumulation": 8,
+    "max_grad_norm": 1.0,
+    "collapse_alarm_answerable_abstention_gt": 0.50,
+    "checkpoint_eval_every_steps": 100
+  },
+  "arm_a_sft": {
+    "n_train_pairs": 2000,
+    "answerable_unanswerable_ratio": "2:1",
+    "n_answerable": 2000,
+    "n_unanswerable": 1000,
+    "n_total_examples": 3000,
+    "abstention_loss_weight": 0.25,
+    "learning_rate": 0.0001
+  },
+  "arm_b_dpo": {
+    "n_train_pairs": 2000,
+    "n_answerable_pairs": 1000,
+    "n_unanswerable_pairs": 1000,
+    "beta": 0.1,
+    "learning_rate": 0.00005
+  },
+  "promotion_gates": {
+    "pair_accuracy_beats_best_step2_paired_ci_gt_zero": true,
+    "false_abstention_max_increase_over_base": 0.05,
+    "h1_plus_correct_abstention_not_lower_than_base": true,
+    "require_consistent_direction_primary_and_official": true
+  }
+}

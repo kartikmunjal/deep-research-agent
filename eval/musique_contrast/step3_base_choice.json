@@ -1,0 +1,14 @@
+{
+  "selected_on": "dev_control_only",
+  "date": "2026-12-09",
+  "chosen_base": "1.5b",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "platform": {
+    "gpu_name": "Tesla T4",
+    "dtype": "fp16",
+    "torch_version": "2.5.1+cu124",
+    "transformers_version": "4.49.0"
+  },
+  "rationale": "On dev_control (primary N=166), both 0.5B and 1.5B score 0.0000 strict grounded / pair accuracy, but 0.5B is near floor on citations (citeF1=0.0000 vs 0.0731), answer F1 (0.0741 vs 0.1429), false abstention (63.25% vs 59.64%), H1+ correct abstention (60.64% vs 82.98%), and sufficiency AUROC (0.5757 vs 0.7220)."
+}

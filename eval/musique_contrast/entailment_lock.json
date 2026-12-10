@@ -1,0 +1,31 @@
+{
+  "description": "two-LLM-judge entailment filter; Haiku agreement with a single-agent reference audit 43/50",
+  "haiku_model": "claude-haiku-4-5-20251001",
+  "sonnet_model": "claude-sonnet-5-5",
+  "prompt_revision": 2,
+  "prompt_sha256": "0fe65a732dc6bd33e0fcd6c8dedac3d06ce90c272bafbfd81a26052229bfa41f",
+  "splits": {
+    "dev_control": {
+      "answerable_judged": 300,
+      "primary_intersection_entailed": 166,
+      "haiku_entailed": 179,
+      "sonnet_entailed": 209,
+      "cohens_kappa": 0.5959,
+      "haiku_sha256": "464ed4ab1e3478583af6967ef972364158b133d75af209b95481aa755e9d5ccf",
+      "sonnet_sha256": "0901760d64526af46bf4330cca39a6c0294022a9fd8af2b2240fc99c7649307c",
+      "intersection_sha256": "4316f5a77783a252d8c3c4eba4cc68085dde8321ece634e5f6bcfc0b82c6fd99"
+    },
+    "frozen_eval": {
+      "answerable_judged": 300,
+      "primary_intersection_entailed": 151,
+      "haiku_entailed": 160,
+      "sonnet_entailed": 211,
+      "cohens_kappa": 0.5272,
+      "haiku_sha256": "99ac3c54918f2136da25782897cfd897333217173f98749e3080b490f4a59038",
+      "sonnet_sha256": "43246702c11ca8046e33d5c1f04ed6b1c03ae51ea824671957e26d43430c514b",
+      "intersection_sha256": "eaddc324cd678d888287fdbdd6e0f0640377d44e5e1bea7288c57290c55116f3"
+    }
+  },
+  "overall_600_cohens_kappa": 0.5605,
+  "total_spend_usd": 5.5417
+}

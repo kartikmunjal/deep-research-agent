@@ -79,3 +79,16 @@ The `>= 45/50` `validate50` gate assumed a clean reference, but the 50-item blin
 6. **Wording:** Never describe this as a validated judge; refer to it as **"two-LLM-judge entailment filter; Haiku agreement with a single-agent reference audit 43/50"**.
 7. **Cost cap:** `$25` total cap unchanged; all spend logged.
 
+---
+
+## 7. Step 3 Preregistration Lock (2026-12-09 — Locked Before Training)
+
+See [`step3_prereg.json`](step3_prereg.json).
+- **Base & Platform:** `Qwen/Qwen2.5-1.5B-Instruct@989aa7980e4cf806f80c7fef2b1adb7bc71aa306` on `Tesla T4` (`fp16`), `seed = 20261208`, `CAP = 1,024`, LoRA (`r=8, alpha=16, dropout=0, targets=[q_proj, v_proj]`), 1 epoch, `microbatch=1`, `grad_accumulation=8`, `max_grad_norm=1.0`.
+- **Bounded 2-hour Colab sample:** Deterministically sample `2,000` contrast pairs from `train.jsonl` (`seed = 20261208`) so each arm finishes 1 epoch well within Colab's 2-hour single-run ceiling.
+- **Arm (a) SFT:** `2,000` answerable + `1,000` unanswerable (`2:1` ratio, `3,000` examples), `lr = 1e-4`, **abstention-token loss weight = `0.25`** on unanswerable `INSUFFICIENT` targets.
+- **Arm (b) DPO:** `1,000` answerable preference pairs (`chosen = <answer> | <pids>`, `rejected = INSUFFICIENT`) + `1,000` unanswerable preference pairs (`chosen = INSUFFICIENT`, `rejected = paired answerable target`), `beta = 0.1`, `lr = 5e-5`.
+- **Collapse alarm:** Check `dev_control` answerable abstention rate every `100` optimizer steps; if `> 50%`, stop that arm immediately and log `stopped_collapse_alarm`.
+- **Promotion gates:** (1) Primary pair-level accuracy beats `1.5B` base (`0.0000`) with paired 95% CI excluding zero; (2) False abstentions `<= base + 5` points; (3) `H1+` correct abstention not lower than `1.5B` base on `dev_control`; (4) Direction consistent across `primary` and `official`.
+
+
