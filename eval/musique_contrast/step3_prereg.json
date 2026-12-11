@@ -3,8 +3,8 @@
   "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
   "base_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
   "platform": {
-    "gpu_name": "Tesla T4",
-    "dtype": "fp16"
+    "gpu_name": "NVIDIA L4",
+    "dtype": "bf16"
   },
   "shared": {
     "seed": 20261208,
