@@ -1,0 +1,59 @@
+{
+  "reward_spec": {
+    "answerable_abstain": 0.0,
+    "answerable_answer": "0.5*EM + 0.2*F1 + 0.3*cite_F1",
+    "unanswerable_abstain": 0.5,
+    "unanswerable_false_answer_H0": -0.5,
+    "unanswerable_false_answer_H1_plus": -1.0
+  },
+  "policies_dev_control_primary": {
+    "oracle": {
+      "n_pairs": 166,
+      "mean_reward": 0.75,
+      "mean_answerable_reward": 1.0,
+      "mean_unanswerable_reward": 0.5
+    },
+    "arm_a_sft": {
+      "n_pairs": 166,
+      "mean_reward": 0.3289,
+      "mean_answerable_reward": 0.3475,
+      "mean_unanswerable_reward": 0.3102
+    },
+    "fallback_sft": {
+      "n_pairs": 166,
+      "mean_reward": 0.2026,
+      "mean_answerable_reward": 0.2245,
+      "mean_unanswerable_reward": 0.1807
+    },
+    "always_abstain": {
+      "n_pairs": 166,
+      "mean_reward": 0.25,
+      "mean_answerable_reward": 0.0,
+      "mean_unanswerable_reward": 0.5
+    },
+    "base_1.5b": {
+      "n_pairs": 166,
+      "mean_reward": 0.1812,
+      "mean_answerable_reward": 0.0641,
+      "mean_unanswerable_reward": 0.2982
+    },
+    "abstain_H0_only_using_sft_ans": {
+      "n_pairs": 166,
+      "mean_reward": -0.0162,
+      "mean_answerable_reward": 0.3171,
+      "mean_unanswerable_reward": -0.3494
+    },
+    "random_cite": {
+      "n_pairs": 166,
+      "mean_reward": -0.3381,
+      "mean_answerable_reward": 0.107,
+      "mean_unanswerable_reward": -0.7831
+    },
+    "always_answer": {
+      "n_pairs": 166,
+      "mean_reward": -0.3916,
+      "mean_answerable_reward": 0.0,
+      "mean_unanswerable_reward": -0.7831
+    }
+  }
+}
