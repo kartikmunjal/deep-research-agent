@@ -1,0 +1,323 @@
+{
+  "note": "Computed from saved p_abstain_with_evidence (first-token INSUFFICIENT probability); LoRA adapters were wiped when RunPod pod stopped so full-sequence logP(INSUFFICIENT)-logP(greedy) was not available without re-training.",
+  "dev_control": {
+    "primary": {
+      "n_pairs": 166,
+      "n_h1_plus": 94,
+      "arms": {
+        "base_1.5b": {
+          "auroc_all": 0.7208,
+          "auroc_h1": 0.6659,
+          "obs_fa": 0.6205,
+          "obs_h1_false": 0.1809
+        },
+        "arm_a_sft": {
+          "auroc_all": 0.8422,
+          "auroc_h1": 0.7788,
+          "obs_fa": 0.4157,
+          "obs_h1_false": 0.2021
+        },
+        "grpo": {
+          "auroc_all": 0.85,
+          "auroc_h1": 0.7843,
+          "obs_fa": 0.3434,
+          "obs_h1_false": 0.2979
+        },
+        "sft_dpo": {
+          "auroc_all": 0.8092,
+          "auroc_h1": 0.7297,
+          "obs_fa": 0.0,
+          "obs_h1_false": 0.7021
+        }
+      },
+      "grpo_minus_arm_a": {
+        "auroc_all_diff": 0.0078,
+        "auroc_all_ci95": [
+          0.0005,
+          0.0163
+        ],
+        "auroc_h1_diff": 0.0055,
+        "auroc_h1_ci95": [
+          -0.0061,
+          0.018
+        ]
+      },
+      "matched": {
+        "at_arm_a_fa": {
+          "target_fa": 0.4157,
+          "by_arm": {
+            "base_1.5b": {
+              "h1_false": 0.3936,
+              "actual_fa": 0.4157
+            },
+            "arm_a_sft": {
+              "h1_false": 0.1809,
+              "actual_fa": 0.4157
+            },
+            "grpo": {
+              "h1_false": 0.2021,
+              "actual_fa": 0.4157
+            },
+            "sft_dpo": {
+              "h1_false": 0.0,
+              "actual_fa": 1.0
+            }
+          }
+        },
+        "at_grpo_fa": {
+          "target_fa": 0.3434,
+          "by_arm": {
+            "base_1.5b": {
+              "h1_false": 0.4362,
+              "actual_fa": 0.3434
+            },
+            "arm_a_sft": {
+              "h1_false": 0.2021,
+              "actual_fa": 0.3434
+            },
+            "grpo": {
+              "h1_false": 0.2553,
+              "actual_fa": 0.3434
+            },
+            "sft_dpo": {
+              "h1_false": 0.0,
+              "actual_fa": 1.0
+            }
+          }
+        }
+      }
+    },
+    "official": {
+      "n_pairs": 300,
+      "n_h1_plus": 179,
+      "arms": {
+        "base_1.5b": {
+          "auroc_all": 0.7211,
+          "auroc_h1": 0.6951,
+          "obs_fa": 0.65,
+          "obs_h1_false": 0.1564
+        },
+        "arm_a_sft": {
+          "auroc_all": 0.845,
+          "auroc_h1": 0.7967,
+          "obs_fa": 0.4767,
+          "obs_h1_false": 0.1564
+        },
+        "grpo": {
+          "auroc_all": 0.8517,
+          "auroc_h1": 0.8014,
+          "obs_fa": 0.3833,
+          "obs_h1_false": 0.2458
+        },
+        "sft_dpo": {
+          "auroc_all": 0.8143,
+          "auroc_h1": 0.7581,
+          "obs_fa": 0.0033,
+          "obs_h1_false": 0.6201
+        }
+      },
+      "grpo_minus_arm_a": {
+        "auroc_all_diff": 0.0067,
+        "auroc_all_ci95": [
+          0.0008,
+          0.0123
+        ],
+        "auroc_h1_diff": 0.0047,
+        "auroc_h1_ci95": [
+          -0.0029,
+          0.0122
+        ]
+      },
+      "matched": {
+        "at_arm_a_fa": {
+          "target_fa": 0.4767,
+          "by_arm": {
+            "base_1.5b": {
+              "h1_false": 0.2682,
+              "actual_fa": 0.4767
+            },
+            "arm_a_sft": {
+              "h1_false": 0.162,
+              "actual_fa": 0.4767
+            },
+            "grpo": {
+              "h1_false": 0.1564,
+              "actual_fa": 0.4767
+            },
+            "sft_dpo": {
+              "h1_false": 0.0,
+              "actual_fa": 1.0
+            }
+          }
+        },
+        "at_grpo_fa": {
+          "target_fa": 0.3833,
+          "by_arm": {
+            "base_1.5b": {
+              "h1_false": 0.3687,
+              "actual_fa": 0.3833
+            },
+            "arm_a_sft": {
+              "h1_false": 0.1955,
+              "actual_fa": 0.3833
+            },
+            "grpo": {
+              "h1_false": 0.2123,
+              "actual_fa": 0.3833
+            },
+            "sft_dpo": {
+              "h1_false": 0.0,
+              "actual_fa": 1.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "frozen_eval_2": {
+    "primary": {
+      "n_pairs": 108,
+      "n_h1_plus": 71,
+      "arms": {
+        "base_1.5b": {
+          "auroc_all": 0.6962,
+          "auroc_h1": 0.704,
+          "obs_fa": 0.4352,
+          "obs_h1_false": 0.2958
+        },
+        "arm_a_sft": {
+          "auroc_all": 0.8525,
+          "auroc_h1": 0.8438,
+          "obs_fa": 0.2778,
+          "obs_h1_false": 0.2676
+        },
+        "grpo": {
+          "auroc_all": 0.8483,
+          "auroc_h1": 0.8384,
+          "obs_fa": 0.2222,
+          "obs_h1_false": 0.3099
+        }
+      },
+      "grpo_minus_arm_a": {
+        "auroc_all_diff": -0.0042,
+        "auroc_all_ci95": [
+          -0.0116,
+          0.0018
+        ],
+        "auroc_h1_diff": -0.0054,
+        "auroc_h1_ci95": [
+          -0.0153,
+          0.0021
+        ]
+      },
+      "matched": {
+        "at_arm_a_fa": {
+          "target_fa": 0.2778,
+          "by_arm": {
+            "base_1.5b": {
+              "h1_false": 0.4085,
+              "actual_fa": 0.2778
+            },
+            "arm_a_sft": {
+              "h1_false": 0.2394,
+              "actual_fa": 0.2778
+            },
+            "grpo": {
+              "h1_false": 0.2535,
+              "actual_fa": 0.2778
+            }
+          }
+        },
+        "at_grpo_fa": {
+          "target_fa": 0.2222,
+          "by_arm": {
+            "base_1.5b": {
+              "h1_false": 0.4225,
+              "actual_fa": 0.2222
+            },
+            "arm_a_sft": {
+              "h1_false": 0.2535,
+              "actual_fa": 0.2222
+            },
+            "grpo": {
+              "h1_false": 0.3099,
+              "actual_fa": 0.2222
+            }
+          }
+        }
+      }
+    },
+    "official": {
+      "n_pairs": 200,
+      "n_h1_plus": 126,
+      "arms": {
+        "base_1.5b": {
+          "auroc_all": 0.6997,
+          "auroc_h1": 0.6843,
+          "obs_fa": 0.51,
+          "obs_h1_false": 0.2778
+        },
+        "arm_a_sft": {
+          "auroc_all": 0.8472,
+          "auroc_h1": 0.8304,
+          "obs_fa": 0.35,
+          "obs_h1_false": 0.2222
+        },
+        "grpo": {
+          "auroc_all": 0.8465,
+          "auroc_h1": 0.8294,
+          "obs_fa": 0.295,
+          "obs_h1_false": 0.2619
+        }
+      },
+      "grpo_minus_arm_a": {
+        "auroc_all_diff": -0.0007,
+        "auroc_all_ci95": [
+          -0.0047,
+          0.003
+        ],
+        "auroc_h1_diff": -0.001,
+        "auroc_h1_ci95": [
+          -0.0061,
+          0.0037
+        ]
+      },
+      "matched": {
+        "at_arm_a_fa": {
+          "target_fa": 0.35,
+          "by_arm": {
+            "base_1.5b": {
+              "h1_false": 0.3889,
+              "actual_fa": 0.35
+            },
+            "arm_a_sft": {
+              "h1_false": 0.2143,
+              "actual_fa": 0.35
+            },
+            "grpo": {
+              "h1_false": 0.2063,
+              "actual_fa": 0.35
+            }
+          }
+        },
+        "at_grpo_fa": {
+          "target_fa": 0.295,
+          "by_arm": {
+            "base_1.5b": {
+              "h1_false": 0.4286,
+              "actual_fa": 0.295
+            },
+            "arm_a_sft": {
+              "h1_false": 0.2302,
+              "actual_fa": 0.295
+            },
+            "grpo": {
+              "h1_false": 0.2381,
+              "actual_fa": 0.295
+            }
+          }
+        }
+      }
+    }
+  }
+}

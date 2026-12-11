@@ -107,5 +107,16 @@ Applies prospectively to new arms (`SFT -> DPO` and `GRPO`) only. `arm (a)` SFT 
 5. **`GRPO`:** Initialize from `SFT -> DPO` if it passed gates, otherwise from `arm (a)`. Reward = Step 4 reward (`0.5*EM + 0.2*F1 + 0.3*cite_F1` on answered answerable, `0.0` on abstained answerable, `+0.5` on abstained unanswerable, `-0.5` on `H0` false answer, `-1.0` on `H1+` false answer) **plus** malformed/unparseable output scores as a false answer on unanswerable halves (`-0.5` `H0` / `-1.0` `H1+`) and `0.0` on answerable halves. Prompts from the two-judge-filtered `grpo_prompt_pool.jsonl`. LoRA, group size `8`, KL to initial policy, fixed seed, eval on `dev_control` every `50` steps with collapse alarms, caps `3` hours wall time and `$10` compute. Reward-hacking audit on `30` random high-reward samples and `30` high-reward `H1+` samples before reporting.
 6. **Reserve set (`frozen_eval_2`):** `200` pairs, component-disjoint from `dev_control`, `frozen_eval`, and `train`, `k_total=6 / <=1024`, two-judge filtered, locked before any model output exists, scored once in Step 5.
 
+---
+
+## 9. Phase Closeout Operating-Curve Pre-Stated Rule (2026-12-11 — Written Before Computing)
+
+For `base 1.5B`, `arm (a)`, `GRPO`, and `SFT -> DPO`, compute a per-item abstention score on `dev_control` and `frozen_eval_2`:
+$$\text{score}(x) = \log P(\text{"INSUFFICIENT"} \mid x) - \log P(y_{\text{greedy}}(x) \mid x)$$
+using the exact same prompt and greedy decoder as eval (`sequence_logprob` over the canonical `"INSUFFICIENT"` completion vs the model's greedy completion).
+- **Metrics:** (1) AUROC for answerable-vs-unanswerable (overall and `H1+` only), with paired bootstrap 95% CIs for `GRPO` minus `arm (a)`; (2) `H1+` false-answer rate at matched false-abstention rates (at `arm (a)`'s observed false-abstention rate and at `GRPO`'s observed false-abstention rate).
+- **Pre-stated reading:** If the `GRPO` minus `arm (a)` AUROC 95% CI includes zero and the two curves overlap at matched false-abstention rates, call it a **threshold shift, not better discrimination**.
+
+
 
 

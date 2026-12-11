@@ -1,6 +1,8 @@
 # Deep Research Agent handoff
 
-State as of 2026-12-08 (America/Denver). Training pilots completed; neither revised answer-only nor split supervision qualified for promotion. The natural-conflict follow-up is unscored and its autonomous goal was cleared. No GRPO ran.
+State as of 2026-12-11 (America/Denver). **MuSiQue Contrast KB Reader phase is CLOSED (no more training).** See [`RESULTS_KB_READER.md`](RESULTS_KB_READER.md) for the full phase closeout report, [`DATASHEET_MUSIQUE_CONTRAST.md`](DATASHEET_MUSIQUE_CONTRAST.md) for the dataset release sheet, and `python3 scripts/reproduce_phase_results.py` for CPU-only reproduction. All prior Windows/norgate pilot artifacts and natural-conflict cohorts remain frozen in [`PARKED.md`](PARKED.md).
+
+Prior state as of 2026-12-08 (America/Denver): Training pilots completed; neither revised answer-only nor split supervision qualified for promotion. The natural-conflict follow-up is unscored and its autonomous goal was cleared.
 
 ## Repo and environment
 

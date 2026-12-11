@@ -36,3 +36,12 @@ All prior frozen evaluation sets, locks, predictions, and adapters remain untouc
 - **Split 48 supervision eval:** `kb_split_supervision_eval_v1` (baseline SHA-256 `217058496470a91be8fee30582ac87dfa31bd901dca3bf62945eb2c7af70a060`).
 - **Prior date/event sets:** `kb_date_transfer_v1`, `kb_date_conflict_controls_v1`, `kb_event_attribution_review_v1`.
 - **Feasibility / pending artifacts:** `kb_long_needle_dev_v1`, `kb_section_volcanic_v1/abstention_review_v1`, `bridge_split_dev_v1/blinded_evidence_v1`, and the pending 120-item delayed repeat.
+
+---
+
+## 3. Closed Phase: MuSiQue-Full Contrast KB Reader (2026-12-11)
+
+- **Status:** **Phase closed; no further training.** All results, cost ledger, operating-curve diagnosis, and limitations are recorded in [`RESULTS_KB_READER.md`](RESULTS_KB_READER.md) and [`DATASHEET_MUSIQUE_CONTRAST.md`](DATASHEET_MUSIQUE_CONTRAST.md).
+- **Frozen evaluation splits (untouched):** `dev_control` (`300` official / `166` primary), `frozen_eval` (`300` official / `151` primary), and `frozen_eval_2` (`200` official / `108` primary).
+- **Recorded arm promotion statuses:** `arm (a)` SFT (*not promoted*), `arm (b)` DPO (*not promoted*), `sft_fallback` (*not promoted*, collapse alarm), `SFT -> DPO` (*not promoted*, `H1+` collapse alarm), `GRPO` (*not promoted*, threshold shift without better `H1+` discrimination).
+

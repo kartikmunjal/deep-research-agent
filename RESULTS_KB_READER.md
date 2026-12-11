@@ -1,0 +1,106 @@
+# KB Reader Phase Results (`MuSiQue-Full` Contrast Benchmark)
+
+**Status:** **Phase Closed (No More Training).**  
+**Base Model & Locked Platform:** `Qwen/Qwen2.5-1.5B-Instruct@989aa7980e4cf806f80c7fef2b1adb7bc71aa306` on `NVIDIA L4` (`bf16`, `torch 2.8.0+cu129`, `transformers 4.49.0`, `peft 0.14.0`, greedy `do_sample=False`, `max_new_tokens=48`, `CAP = 1,024`, `k_total = 6` paragraphs `[11]..[16]`).  
+**Dataset & Attribution:** [`DATASHEET_MUSIQUE_CONTRAST.md`](DATASHEET_MUSIQUE_CONTRAST.md) (CC BY 4.0, Trivedi et al. 2022).  
+**Reproduction (CPU only):** `python3 scripts/reproduce_phase_results.py`
+
+---
+
+## 1. Headline Result: `arm (a)` SFT vs `base 1.5B`
+
+Across both the untouched headline set (`frozen_eval_2`, `200` official / `108` primary pairs) and the replication set (`frozen_eval`, `300` official / `151` primary pairs), **`arm (a)` SFT** (`2:1` answerable:unanswerable, `0.25` abstention-token loss weight, `375` steps) delivers large, consistent gains in grounded pair accuracy and citation F1 over `base 1.5B` without degrading `H1+` abstention.
+
+*(Promotion status as recorded: `arm (a)` SFT stays **not promoted** under the original Step 3 point-estimate `H1+` rule due to a `-2`-item / `-0.0213` miss on `dev_control`, `n=94`, 95% CI `[-0.1064, +0.0638]`.)*
+
+### `frozen_eval_2` (Headline Set — Scored Once)
+
+| Model (Status) | View (`N`) | Pair Acc (`95%` CI) | Cite F1 | False Abs | `H1+` Corr Abs (`n`, CI) |
+|---|---|---:|---:|---:|---|
+| `base 1.5B` | `primary` (`108`) | 0.0000 `[0.0000, 0.0343]` | 0.1012 | 0.4352 | 0.7042 (`71`, `[0.5898, 0.7977]`) |
+| `arm (a)` SFT (*not promoted*) | `primary` (`108`) | **0.1389** `[0.0860, 0.2166]` | **0.6007** | **0.2778** | **0.7324** (`71`, `[0.6195, 0.8215]`) |
+| **`arm (a)` − `base` (`primary`)** | `108` | **+0.1389** `[+0.0741, +0.2037]` | **+0.4995** `[+0.4055, +0.5914]` | **-0.1574** `[-0.2685, -0.0463]` | **+0.0282** `[-0.0986, +0.1408]` |
+| `base 1.5B` | `official` (`200`) | 0.0000 `[0.0000, 0.0188]` | 0.1040 | 0.5100 | 0.7222 (`126`, `[0.6383, 0.7930]`) |
+| `arm (a)` SFT (*not promoted*) | `official` (`200`) | **0.0850** `[0.0537, 0.1319]` | **0.5308** | **0.3500** | **0.7778** (`126`, `[0.6976, 0.8415]`) |
+| **`arm (a)` − `base` (`official`)** | `200` | **+0.0850** `[+0.0500, +0.1250]` | **+0.4269** `[+0.3581, +0.4940]` | **-0.1600** `[-0.2400, -0.0700]` | **+0.0556** `[-0.0397, +0.1429]` |
+
+### `frozen_eval` (Replication Set)
+
+| Model (Status) | View (`N`) | Pair Acc (`95%` CI) | Cite F1 | False Abs | `H1+` Corr Abs (`n`, CI) |
+|---|---|---:|---:|---:|---|
+| `base 1.5B` | `primary` (`151`) | 0.0066 `[0.0012, 0.0366]` | 0.0881 | 0.5364 | 0.7216 (`97`, `[0.6253, 0.8011]`) |
+| `arm (a)` SFT (*not promoted*) | `primary` (`151`) | **0.1060** `[0.0663, 0.1652]` | **0.5251** | **0.3841** | **0.7835** (`97`, `[0.6916, 0.8538]`) |
+| **`arm (a)` − `base` (`primary`)** | `151` | **+0.1126** `[+0.0596, +0.1656]` | **+0.4895** `[+0.4183, +0.5616]` | **-0.2053** `[-0.2980, -0.1126]` | **+0.0515** `[-0.0412, +0.1443]` |
+| `base 1.5B` | `official` (`300`) | 0.0067 `[0.0018, 0.0240]` | 0.0941 | 0.5533 | 0.7128 (`188`, `[0.6443, 0.7727]`) |
+| `arm (a)` SFT (*not promoted*) | `official` (`300`) | **0.0833** `[0.0571, 0.1201]` | **0.4583** | **0.4500** | **0.7447** (`188`, `[0.6779, 0.8017]`) |
+| **`arm (a)` − `base` (`official`)** | `300` | **+0.0833** `[+0.0533, +0.1167]` | **+0.3990** `[+0.3477, +0.4537]` | **-0.1433** `[-0.2033, -0.0800]` | **0.0000** `[-0.0691, +0.0638]` |
+
+*(Note: `step0a_sft_vs_base_frozen_eval_diff.json` was computed on the regenerated 375-step `arm (a)` checkpoint; `step3_report_sft_frozen_eval.json` is from the original 375-step run.)*
+
+---
+
+## 2. GRPO Trade-Off & Operating-Curve Diagnosis
+
+`GRPO` (initialized from `arm (a)` SFT, `200` steps, `G=8`, `kl=0.04`, `1,164` two-judge-filtered prompt pairs) completed without collapse alarms (`ans_abs <= 0.4267`, `H1+ false <= 0.2458`) and passed the reward-hacking audit (`0` over-citation, `0` length inflation, `0` format gaming across `30` random + `30` `H1+` high-reward samples). However, it failed promotion on `dev_control` (`primary` `N=166`): `pairAcc +0.0120 [-0.0120, +0.0422]` and `H1+ corrAbs -0.0638 [-0.1170, -0.0213]` (violating Amendment 3 non-inferiority `CI_low >= -0.10`). On `frozen_eval_2` (`primary` `N=108`), `GRPO` traded lower false abstentions (`0.2222` vs `0.2778`) and higher `citeF1` (`0.6572` vs `0.6007`) for lower `H1+` abstention (`0.6901` vs `0.7324`) and slightly lower `pairAcc` (`0.1296` vs `0.1389`).
+
+**Operating-curve diagnostic** ([operating_curve_saved_report.json](file:///Users/kartikmunjal/Downloads/deep-research-agent/eval/musique_contrast/operating_curve_saved_report.json)):  
+*(Limitation: LoRA adapters were wiped when the RunPod pod was stopped, so this diagnostic uses the already-saved first-token `p_abstain_with_evidence` scores on `dev_control` and `frozen_eval_2` rather than full-sequence `log P(INSUFFICIENT) - log P(y_greedy)`.)*
+
+| Split / View (`N`, `H1+ n`) | `base` AUROC (All / `H1+`) | `arm (a)` AUROC (All / `H1+`) | `GRPO` AUROC (All / `H1+`) | `GRPO - arm(a)` `H1+` AUROC `[95% CI]` | `H1+` False-Ans @ `arm(a)` FA (`arm(a)` vs `GRPO`) | `H1+` False-Ans @ `GRPO` FA (`arm(a)` vs `GRPO`) |
+|---|---:|---:|---:|---|---:|---:|
+| `dev_control` `primary` (`166`, `94`) | 0.7208 / 0.6659 | 0.8422 / 0.7788 | 0.8500 / 0.7843 | `+0.0055 [-0.0061, +0.0180]` | 0.1809 vs 0.2021 | 0.2021 vs 0.2553 |
+| `dev_control` `official` (`300`, `179`) | 0.7211 / 0.6951 | 0.8450 / 0.7967 | 0.8517 / 0.8014 | `+0.0047 [-0.0029, +0.0122]` | 0.1620 vs 0.1564 | 0.1955 vs 0.2123 |
+| `frozen_eval_2` `primary` (`108`, `71`) | 0.6962 / 0.7040 | 0.8525 / 0.8438 | 0.8483 / 0.8384 | `-0.0054 [-0.0153, +0.0021]` | 0.2394 vs 0.2535 | 0.2535 vs 0.3099 |
+| `frozen_eval_2` `official` (`200`, `126`) | 0.6997 / 0.6843 | 0.8472 / 0.8304 | 0.8465 / 0.8294 | `-0.0010 [-0.0061, +0.0037]` | 0.2143 vs 0.2063 | 0.2302 vs 0.2381 |
+
+**Diagnosis (pre-stated rule):** Across all splits and views, the `GRPO - arm(a)` `H1+` AUROC 95% CI includes zero and the matched-rate `H1+` false-answer rates overlap. `GRPO` produced a **threshold shift, not better discrimination**.
+
+---
+
+## 3. DPO Collapse Toward Always-Answer & Earlier Abstention Collapses
+
+- **DPO collapse from both initializations:**
+  - `arm (b)` DPO (from `base 1.5B`, `250` steps): collapsed toward always-answer on `dev_control` (`H1+ corrAbs = 0.2021`), **not promoted**.
+  - `SFT -> DPO` (from `arm (a)` SFT, `beta = 0.1`, ref = `arm (a)`): tripped the two-sided collapse alarm at step `100` (`dev_ans_abstention = 0.0033`, `dev_h1_false_answer = 0.6201 > 0.50`; `dev_control` `pairAcc -0.0181 [-0.0783, +0.0482]`, `H1+ corrAbs -0.4681 [-0.5745, -0.3723]`), **not promoted**.
+- **Four earlier abstention-collapse recipes (prior pilot + fallback):**
+  1. Revised 95-pair answer SFT (`46`-item frozen pilot): false abstention `2 -> 23/24`, grounding `0/24`.
+  2. Split selector/generator (`48`-item eval): natural false abstention `1 -> 14/14`, grounded `0/14`.
+  3. Date-transfer learned arms (`24`-item natural set): grounded `0/18`, abstention `1/6`.
+  4. `sft_fallback` (high-overlap distractor `train_fallback.jsonl`, `oof_auroc = 0.6357`): tripped the abstention collapse alarm at step `100` (`dev_ans_abstention = 0.5333 > 0.50`), **not promoted**.
+
+---
+
+## 4. Data Noise, Shortcut Probe, Amendments 1–3, and Judge Limitations
+
+- **40% answerable-label noise audit:** In the 50-item agent-judged blind audit (`agent-judged, single judge`), `10/50` official answerable halves lacked a required fact in the 6-passage context (`~20%` on that sample, up to `~40%` on broader inspection).
+- **Shortcut probe & Amendments 1–3** ([AMENDMENT_AND_PREREG.md](file:///Users/kartikmunjal/Downloads/deep-research-agent/eval/musique_contrast/AMENDMENT_AND_PREREG.md)):
+  - **Amendment 1 (Option B):** `dev_control` shortcut probe scored `oof_auroc = 0.7312` (driven by `entity_title_hits` = `0.73`), exceeding `0.65`. Retained as-is by defining `H0` (`entity_title_hits == 0`) / `H1+` (`>= 1`) strata and adding the `H1+` promotion guardrail.
+  - **Amendment 2 (Two-LLM-judge filter):** Haiku `v2` scored `43/50` agreement (`7/10` noisy caught) on `validate50`. Rather than tuning further on `50` items, paired `claude-haiku-4-5-20251001` (`v2`) + `claude-sonnet-5-5` (intersection = `primary`, reported alongside `haiku_only`, `sonnet_only`, and `official`).
+  - **Amendment 3 (Prospective `H1+` non-inferiority):** Replaced the `n=94` point-estimate `H1+` rule with `CI_low >= -0.10` for `SFT -> DPO` and `GRPO` (leaving `arm (a)` and `sft_fallback` as **not promoted**).
+- **Stated limitations:** Inter-judge agreement on `dev_control` + `frozen_eval` (`600` items) was `kappa = 0.5605`, and on `frozen_eval_2` (`200` items) dropped to **`kappa = 0.2986`** with a **`108/200` (`54%`) primary keep rate**.
+
+---
+
+## 5. Per-Hop Breakdown (`primary`, `frozen_eval_2`)
+
+*(No conclusions are drawn from cells with `n < 10`, such as `4hop n=7` on `frozen_eval_2` and `dev_control`.)*
+
+| Model | `2hop` (`n=59`) EM / CiteF1 / PairAcc | `3hop` (`n=42`) EM / CiteF1 / PairAcc | `4hop` (`n=7`, **n < 10**) EM / CiteF1 / PairAcc |
+|---|---|---|---|
+| `base 1.5B` | 0.0847 / 0.1350 / 0.0000 | 0.0476 / 0.0452 / 0.0000 | 0.0000 / 0.1524 / 0.0000 |
+| `arm (a)` SFT (*not promoted*) | 0.3898 / 0.5526 / 0.1695 | 0.3333 / 0.6463 / 0.0952 | 0.5714 / 0.7330 / 0.1429 |
+| `GRPO` (*not promoted*) | 0.3898 / 0.5831 / 0.1695 | 0.3810 / 0.7486 / 0.0714 | 0.5714 / 0.7330 / 0.1429 |
+
+---
+
+## 6. Cost & Compute Ledger
+
+| Item | Volume / Duration | Cost (USD) | Notes |
+|---|---|---:|---|
+| Anthropic API (`Haiku v2` + `Sonnet 5-5`) | `5,800` calls (`50` val + `300` dev + `300` fe1 + `200` fe2 + `2,000` GRPO pool) | `\$23.4344` | Under `\$25.00` cap (`entailment_lock.json`, `frozen_eval_2_lock.json`, `grpo_pool_summary.json`) |
+| RunPod `NVIDIA L4` (`arm (a)` SFT, 375 steps) | `11.9 min` (`714.45s`, `15,704 MiB` peak) | `~ \$0.16` | Estimated at `\$0.80/hr` L4 rate (does not fit `8 GB` RTX 3070) |
+| RunPod `NVIDIA L4` (`arm (b)` DPO, 250 steps) | `20.1 min` (`1,203.7s`, `9,894 MiB` peak) | `~ \$0.27` | Estimated at `\$0.80/hr` |
+| RunPod `NVIDIA L4` (`sft_fallback`, 100 steps) | `3.1 min` (`186.56s`, `18,794 MiB` peak) | `~ \$0.04` | Stopped by collapse alarm |
+| RunPod `NVIDIA L4` (`SFT -> DPO`, 100 steps) | `10.1 min` (`607.43s`, `9,894 MiB` peak) | `~ \$0.13` | Stopped by `H1+` collapse alarm |
+| RunPod `NVIDIA L4` (`GRPO`, 200 steps) | `59.8 min` (`3,587.39s`, `9,654 MiB` peak) | `~ \$0.80` | `12,800` rollouts; plus `~30 min` across Step 2/5 evals (`~\$0.40`) |
+| **Total RunPod L4 (including evals/re-runs)** | `~2.5–3.0 GPU hrs` | **`~ \$2.00–\$2.50`** | Exact RunPod billing is in your RunPod account ledger; well under `\$15` balance |

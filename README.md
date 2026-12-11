@@ -42,6 +42,10 @@ result artifacts.
 See the [full preregistration](RESEARCH_PLAN_KNOWLEDGE_ARCHITECTURES.md) and
 [evaluation contract](eval/knowledge_architectures/README.md).
 
+### Closed Phase: MuSiQue-Full Contrast KB Reader (`Qwen2.5-1.5B-Instruct`, L4 `bf16`)
+
+The bounded reader-qualification phase on MuSiQue-Full (`k_total = 6`, `<= 1,024` tokens, two-LLM-judge entailment filter) is **closed**. On the untouched `frozen_eval_2` headline set (`N=108` primary / `N=200` official), `arm (a)` SFT raised pair-level accuracy from `0.0000` to `0.1389` (`+0.1389`, 95% CI `[+0.0741, +0.2037]`) and citation F1 from `0.1012` to `0.6007` (`H1+` abstention `0.7042 -> 0.7324`), while `GRPO` (`pairAcc 0.1296`, `citeF1 0.6572`, `H1+ 0.6901`) produced a threshold shift rather than better discrimination and `DPO` collapsed toward always-answer. See [`RESULTS_KB_READER.md`](RESULTS_KB_READER.md) and [`DATASHEET_MUSIQUE_CONTRAST.md`](DATASHEET_MUSIQUE_CONTRAST.md).
+
 ```bash
 make knowledge-smoke-corpus
 make knowledge-smoke-baselines
