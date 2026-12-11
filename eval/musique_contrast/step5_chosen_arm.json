@@ -1,0 +1,27 @@
+{
+  "selected_on": "dev_control",
+  "candidates_dev_control_primary": {
+    "arm_a_sft": {
+      "pairAcc": 0.1506,
+      "falseAbs": 0.4157,
+      "h1_plus_corrAbs": 0.7979,
+      "promoted": false
+    },
+    "sft_dpo": {
+      "pairAcc": 0.1325,
+      "falseAbs": 0.0361,
+      "h1_plus_corrAbs": 0.3298,
+      "promoted": false,
+      "note": "stopped_collapse_alarm (H1+ false-answer rate 0.6201 > 0.50)"
+    },
+    "grpo": {
+      "pairAcc": 0.1627,
+      "falseAbs": 0.3795,
+      "h1_plus_corrAbs": 0.7340,
+      "promoted": false,
+      "note": "highest dev_control pairAcc (+0.0120 vs arm_a, CI [-0.0120, +0.0422]), failed H1+ NI (-0.1170 < -0.10)"
+    }
+  },
+  "chosen_arm_for_frozen_eval_2": "grpo",
+  "rationale": "GRPO achieved the highest dev_control primary pairAcc (0.1627 vs 0.1506 arm_a, 0.1325 sft_dpo) without tripping any collapse alarm, though it did not pass promotion gates vs arm_a. Scoring frozen_eval_2 for base 1.5B, arm (a), and grpo."
+}

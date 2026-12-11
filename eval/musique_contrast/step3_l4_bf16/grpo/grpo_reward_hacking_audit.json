@@ -1,0 +1,17 @@
+{
+  "total_rollouts_logged": 12800,
+  "high_reward_all_bucket": {
+    "n_sampled": 30,
+    "over_citation": 0,
+    "answer_length_inflation_gt10w": 0,
+    "format_gaming": 0,
+    "world_knowledge_unverified_by_cites": 1
+  },
+  "high_reward_h1_plus_bucket": {
+    "n_sampled": 30,
+    "over_citation": 0,
+    "answer_length_inflation_gt10w": 0,
+    "format_gaming": 0,
+    "world_knowledge_unverified_by_cites": 0
+  }
+}

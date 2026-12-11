@@ -1,0 +1,9 @@
+{
+  "sampled_pairs": 2000,
+  "judged_pairs": 2000,
+  "kept_pairs": 1164,
+  "dropped_pairs": 836,
+  "grpo_prompt_pool_sha256": "23c8ae79e04058872bd04d5c69d75b0fdecf7813007c348b2f18e4dcb2d28705",
+  "cumulative_spend_usd": 23.4344,
+  "cost_cap_usd": 25.0
+}

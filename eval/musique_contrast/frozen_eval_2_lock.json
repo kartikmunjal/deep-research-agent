@@ -1,0 +1,47 @@
+{
+  "split": "frozen_eval_2",
+  "sha256": "714ed943dcb505735cc5078ac5c249ac572f2f9c53053f83b5d5332f40b83699",
+  "haiku_model": "claude-haiku-4-5-20251001",
+  "sonnet_model": "claude-sonnet-5-5",
+  "prompt_revision": 2,
+  "prompt_sha256": "0fe65a732dc6bd33e0fcd6c8dedac3d06ce90c272bafbfd81a26052229bfa41f",
+  "answerable_judged": 200,
+  "primary_intersection_entailed": 108,
+  "haiku_entailed": 120,
+  "sonnet_entailed": 158,
+  "cohens_kappa": 0.2986,
+  "strata_official": {
+    "n_pairs": 200,
+    "answerable": {
+      "H0": 26,
+      "H1+": 174
+    },
+    "unanswerable": {
+      "H0": 74,
+      "H1+": 126
+    },
+    "by_hop": {
+      "2hop": 99,
+      "3hop": 71,
+      "4hop": 30
+    }
+  },
+  "strata_primary": {
+    "n_pairs": 108,
+    "answerable": {
+      "H0": 13,
+      "H1+": 95
+    },
+    "unanswerable": {
+      "H0": 37,
+      "H1+": 71
+    },
+    "by_hop": {
+      "2hop": 59,
+      "3hop": 42,
+      "4hop": 7
+    }
+  },
+  "entailment_sha256": "18ca36dbb0998a055114283bccf602899916c3ef1ec802fb56f0e8b5e8311cbc",
+  "cumulative_spend_usd": 7.2941
+}

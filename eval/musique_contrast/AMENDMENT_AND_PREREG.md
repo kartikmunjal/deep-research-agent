@@ -91,4 +91,21 @@ See [`step3_prereg.json`](step3_prereg.json).
 - **Collapse alarm:** Check `dev_control` answerable abstention rate every `100` optimizer steps; if `> 50%`, stop that arm immediately and log `stopped_collapse_alarm`.
 - **Promotion gates:** (1) Primary pair-level accuracy beats `1.5B` base (`0.0000`) with paired 95% CI excluding zero; (2) False abstentions `<= base + 5` points; (3) `H1+` correct abstention not lower than `1.5B` base on `dev_control`; (4) Direction consistent across `primary` and `official`.
 
+---
+
+## 8. Dated Amendment 3 (2026-12-10 — Prospective Guardrail Amendment & `SFT -> DPO` / `GRPO` Sign-Off)
+
+Applies prospectively to new arms (`SFT -> DPO` and `GRPO`) only. `arm (a)` SFT and `sft_fallback` keep their recorded **"not promoted"** status.
+
+1. **Prospective `H1+` non-inferiority guardrail:** Replace the point-estimate `H1+` rule with non-inferiority: a new arm passes if the lower bound of the paired bootstrap 95% CI for `H1+` correct abstention minus the comparator (`arm (a)`) is `>= -0.10` (`n=94` makes a point-estimate rule a coin flip; `arm (a)`'s `-2`-item dev miss became `+6` points on `frozen_eval`).
+2. **Gates for each new arm on `dev_control` `primary` (comparator = `arm (a)`):**
+   - `pairAcc` better than `arm (a)` with paired 95% CI excluding zero;
+   - `falseAbs <= arm (a) + 0.05`;
+   - `H1+` non-inferiority (`CI_low >= -0.10`).
+3. **Two-sided collapse alarms (checked at every eval checkpoint):** Stop the arm if `answerable abstention > 0.50` OR `H1+ false-answer rate > 0.50`.
+4. **`SFT -> DPO`:** Initialize from `arm (a)` checkpoint, reference = `arm (a)` checkpoint, same contrast-pair construction as `arm (b)`, `beta = 0.1`, `~250` steps, `NVIDIA L4` (`bf16`).
+5. **`GRPO`:** Initialize from `SFT -> DPO` if it passed gates, otherwise from `arm (a)`. Reward = Step 4 reward (`0.5*EM + 0.2*F1 + 0.3*cite_F1` on answered answerable, `0.0` on abstained answerable, `+0.5` on abstained unanswerable, `-0.5` on `H0` false answer, `-1.0` on `H1+` false answer) **plus** malformed/unparseable output scores as a false answer on unanswerable halves (`-0.5` `H0` / `-1.0` `H1+`) and `0.0` on answerable halves. Prompts from the two-judge-filtered `grpo_prompt_pool.jsonl`. LoRA, group size `8`, KL to initial policy, fixed seed, eval on `dev_control` every `50` steps with collapse alarms, caps `3` hours wall time and `$10` compute. Reward-hacking audit on `30` random high-reward samples and `30` high-reward `H1+` samples before reporting.
+6. **Reserve set (`frozen_eval_2`):** `200` pairs, component-disjoint from `dev_control`, `frozen_eval`, and `train`, `k_total=6 / <=1024`, two-judge filtered, locked before any model output exists, scored once in Step 5.
+
+
 
