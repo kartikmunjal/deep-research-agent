@@ -299,25 +299,33 @@ def paired_gate_check(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--arm", choices=["sft", "dpo"], required=True)
+    parser.add_argument("--arm", choices=["sft", "sft_fallback", "dpo"], required=True)
     parser.add_argument("--data-dir", type=Path, default=Path("data/musique_contrast"))
     parser.add_argument("--eval-dir", type=Path, default=Path("eval/musique_contrast"))
     parser.add_argument("--step2-dir", type=Path, required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--dtype", choices=["bf16", "fp16"], default=None)
     parser.add_argument("--score-frozen-eval", action="store_true")
+    parser.add_argument("--force-score-frozen-eval", action="store_true")
+    parser.add_argument("--eval-only-frozen", action="store_true")
     args = parser.parse_args()
 
     import torch
     import torch.nn.functional as F
-    from peft import LoraConfig, get_peft_model
+    from peft import LoraConfig, PeftModel, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     prereg = json.loads((args.eval_dir / "step3_prereg.json").read_text(encoding="utf-8"))
     manifest = json.loads((args.eval_dir / "dataset_manifest.json").read_text(encoding="utf-8"))
-    train_path = args.data_dir / "train.jsonl"
-    if sha256_file(train_path) != manifest["splits"]["train"]["sha256"]:
-        raise ValueError("train.jsonl SHA-256 mismatch")
+    if args.arm == "sft_fallback":
+        fb_manifest = json.loads((args.eval_dir / "train_fallback_manifest.json").read_text(encoding="utf-8"))
+        train_path = args.data_dir / "train_fallback.jsonl"
+        expected_train_sha = fb_manifest["sha256"]
+    else:
+        train_path = args.data_dir / "train.jsonl"
+        expected_train_sha = manifest["splits"]["train"]["sha256"]
+    if not args.eval_only_frozen and sha256_file(train_path) != expected_train_sha:
+        raise ValueError(f"{train_path} SHA-256 mismatch")
 
     env = detect_runtime_env(args.dtype)
     if env["gpu_name"] != prereg["platform"]["gpu_name"] or env["dtype"] != prereg["platform"]["dtype"]:
@@ -336,6 +344,17 @@ def main() -> None:
     base_model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 
     sh = prereg["shared"]
+    arm_dir = args.out_dir / args.arm
+    arm_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.eval_only_frozen:
+        adapter_dir = arm_dir / "adapter"
+        model = PeftModel.from_pretrained(base_model, str(adapter_dir), is_trainable=False).eval()
+        fe_report, _ = evaluate_adapter_on_split(model, tok, args.arm, "frozen_eval", args.data_dir, args.eval_dir, arm_dir, env)
+        (arm_dir / f"step3_report_{args.arm}_frozen_eval.json").write_text(json.dumps(fe_report, indent=2) + "\n")
+        print(f"[{args.arm} frozen_eval scored (eval_only_frozen)!]")
+        return
+
     lora_cfg = LoraConfig(
         r=sh["lora_r"], lora_alpha=sh["lora_alpha"], lora_dropout=sh["lora_dropout"],
         target_modules=sh["lora_targets"], task_type="CAUSAL_LM",
@@ -346,7 +365,7 @@ def main() -> None:
         if p.requires_grad:
             p.data = p.data.float()
 
-    lr = prereg["arm_a_sft"]["learning_rate"] if args.arm == "sft" else prereg["arm_b_dpo"]["learning_rate"]
+    lr = prereg["arm_a_sft"]["learning_rate"] if args.arm in ("sft", "sft_fallback") else prereg["arm_b_dpo"]["learning_rate"]
     optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr)
     scaler = torch.amp.GradScaler("cuda", enabled=(env["dtype"] == "fp16"))
 
@@ -354,8 +373,6 @@ def main() -> None:
     dev_rows, dev_ent = verify_inputs(args.data_dir, args.eval_dir, "dev_control")
     dev_ans_rows = [r for r in dev_rows if r["answerable"]]
 
-    arm_dir = args.out_dir / args.arm
-    arm_dir.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(sh["seed"])
 
     status_log = []
@@ -365,7 +382,7 @@ def main() -> None:
     accum = sh["grad_accumulation"]
     cap = sh["max_seq_tokens"]
 
-    if args.arm == "sft":
+    if args.arm in ("sft", "sft_fallback"):
         examples = build_sft_examples(train_rows, prereg)
         print(f"[SFT] Training {len(examples)} examples (1 epoch, accum={accum})")
         for start in range(0, len(examples), accum):
@@ -454,10 +471,11 @@ def main() -> None:
     (arm_dir / f"step3_report_{args.arm}_dev_control.json").write_text(json.dumps(dev_report, indent=2) + "\n")
     print(f"[{args.arm} dev_control gates]", json.dumps(gate_res, indent=2))
 
-    if args.score_frozen_eval and gate_res["gates"]["promoted"]:
+    if (args.score_frozen_eval and gate_res["gates"]["promoted"]) or args.force_score_frozen_eval:
         fe_report, _ = evaluate_adapter_on_split(model, tok, args.arm, "frozen_eval", args.data_dir, args.eval_dir, arm_dir, env)
+        fe_report["promoted"] = bool(gate_res["gates"]["promoted"])
         (arm_dir / f"step3_report_{args.arm}_frozen_eval.json").write_text(json.dumps(fe_report, indent=2) + "\n")
-        print(f"[{args.arm} frozen_eval scored!]")
+        print(f"[{args.arm} frozen_eval scored! promoted={gate_res['gates']['promoted']}]")
 
 
 if __name__ == "__main__":

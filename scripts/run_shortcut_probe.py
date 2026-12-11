@@ -105,11 +105,24 @@ def predict_logreg(X: np.ndarray, w: np.ndarray) -> np.ndarray:
 
 
 def auroc(y_true: np.ndarray, y_score: np.ndarray) -> float:
-    pos = y_score[y_true == 1]
-    neg = y_score[y_true == 0]
-    wins = (pos[:, None] > neg[None, :]).sum()
-    ties = (pos[:, None] == neg[None, :]).sum()
-    return float((wins + 0.5 * ties) / (len(pos) * len(neg)))
+    n_pos = int((y_true == 1).sum())
+    n_neg = len(y_true) - n_pos
+    if n_pos == 0 or n_neg == 0:
+        return 0.5
+    order = np.argsort(y_score, kind="mergesort")
+    sorted_scores = y_score[order]
+    sorted_y = y_true[order]
+    ranks = np.empty(len(y_score), dtype=np.float64)
+    i = 0
+    while i < len(sorted_scores):
+        j = i + 1
+        while j < len(sorted_scores) and sorted_scores[j] == sorted_scores[i]:
+            j += 1
+        avg_rank = 0.5 * (i + 1 + j)
+        ranks[i:j] = avg_rank
+        i = j
+    sum_pos_ranks = ranks[sorted_y == 1].sum()
+    return float((sum_pos_ranks - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg))
 
 
 def main() -> None:
