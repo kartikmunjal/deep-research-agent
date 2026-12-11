@@ -1,0 +1,37 @@
+{
+  "n_items": 600,
+  "raw_reply_exact_agreement": "530/600 (0.8833)",
+  "pred_abstained_agreement": "570/600 (0.9500)",
+  "pred_answer_exact_agreement": "552/600 (0.9200)",
+  "pred_cites_exact_agreement": "539/600 (0.8983)",
+  "deltas_repro_minus_orig": {
+    "primary": {
+      "pairAcc_orig": 0.1506,
+      "pairAcc_repro": 0.1506,
+      "pairAcc_delta": 0.0,
+      "citeF1_orig": 0.5131,
+      "citeF1_repro": 0.481,
+      "citeF1_delta": -0.0321,
+      "falseAbs_orig": 0.4157,
+      "falseAbs_repro": 0.4518,
+      "falseAbs_delta": 0.0361,
+      "h1_corrAbs_orig": 0.7979,
+      "h1_corrAbs_repro": 0.8298,
+      "h1_corrAbs_delta": 0.0319
+    },
+    "official": {
+      "pairAcc_orig": 0.12,
+      "pairAcc_repro": 0.1233,
+      "pairAcc_delta": 0.0033,
+      "citeF1_orig": 0.4393,
+      "citeF1_repro": 0.4312,
+      "citeF1_delta": -0.0081,
+      "falseAbs_orig": 0.4767,
+      "falseAbs_repro": 0.4833,
+      "falseAbs_delta": 0.0066,
+      "h1_corrAbs_orig": 0.8436,
+      "h1_corrAbs_repro": 0.8547,
+      "h1_corrAbs_delta": 0.0111
+    }
+  }
+}

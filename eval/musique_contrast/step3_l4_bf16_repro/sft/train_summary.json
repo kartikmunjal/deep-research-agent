@@ -1,0 +1,30 @@
+{
+  "arm": "sft",
+  "status": "completed_1_epoch",
+  "optimizer_steps": 375,
+  "elapsed_seconds": 713.6,
+  "peak_reserved_mib": 15704,
+  "collapse_checks": [
+    {
+      "step": 100,
+      "dev_ans_abstention_rate": 0.5167
+    },
+    {
+      "step": 200,
+      "dev_ans_abstention_rate": 0.4167
+    },
+    {
+      "step": 300,
+      "dev_ans_abstention_rate": 0.2667
+    }
+  ],
+  "runtime_env": {
+    "gpu_name": "NVIDIA L4",
+    "driver_version": "595.112.07",
+    "cuda_version": "12.9",
+    "torch_version": "2.8.0+cu129",
+    "transformers_version": "4.49.0",
+    "dtype": "bf16",
+    "decoding": "greedy (do_sample=False, max_new_tokens=48)"
+  }
+}

@@ -2,6 +2,9 @@
 
 State as of 2026-12-11 (America/Denver). **MuSiQue Contrast KB Reader phase is CLOSED (no more training).** See [`RESULTS_KB_READER.md`](RESULTS_KB_READER.md) for the full phase closeout report, [`DATASHEET_MUSIQUE_CONTRAST.md`](DATASHEET_MUSIQUE_CONTRAST.md) for the dataset release sheet, and `python3 scripts/reproduce_phase_results.py` for CPU-only reproduction. All prior Windows/norgate pilot artifacts and natural-conflict cohorts remain frozen in [`PARKED.md`](PARKED.md).
 
+- **Saved `arm (a)` SFT LoRA adapter (retrained exact config, 375 steps on `NVIDIA L4` `bf16`):** Private Hugging Face Hub repo `KartikMunjal19/deep-research-musique-sft-arm-a` at revision `1449d2e5fa3067fe8e7e234e1494ce674e89305b`. Retrain vs saved `dev_control` predictions ([`arm_a_repro_comparison.json`](eval/musique_contrast/arm_a_repro_comparison.json)): `530/600` (`0.8833`) `raw_reply` exact match, `570/600` (`0.9500`) `pred_abstained` agreement, `primary` `pairAcc` delta `+0.0000`, `citeF1` delta `-0.0321`.
+- **Standing checkpoint rule:** From now on, every training run syncs checkpoints to a private Hugging Face Hub repo (token from env, never committed) or a persistent volume before a pod stops.
+
 Prior state as of 2026-12-08 (America/Denver): Training pilots completed; neither revised answer-only nor split supervision qualified for promotion. The natural-conflict follow-up is unscored and its autonomous goal was cleared.
 
 ## Repo and environment
