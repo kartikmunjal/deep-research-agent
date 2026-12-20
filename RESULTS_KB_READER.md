@@ -7,13 +7,13 @@
 
 ---
 
-## 1. Headline Result: `arm (a)` SFT vs `base 1.5B`
+## 1. Original Headline Result: `arm (a)` SFT vs `base 1.5B`
 
 Across both the untouched headline set (`frozen_eval_2`, `200` official / `108` primary pairs) and the replication set (`frozen_eval`, `300` official / `151` primary pairs), **`arm (a)` SFT** (`2:1` answerable:unanswerable, `0.25` abstention-token loss weight, `375` steps) delivers large, consistent gains in grounded pair accuracy and citation F1 over `base 1.5B` without degrading `H1+` abstention.
 
 *(Promotion status as recorded: `arm (a)` SFT stays **not promoted** under the original Step 3 point-estimate `H1+` rule due to a `-2`-item / `-0.0213` miss on `dev_control`, `n=94`, 95% CI `[-0.1064, +0.0638]`.)*
 
-### `frozen_eval_2` (Headline Set — Scored Once)
+### `frozen_eval_2` (Original Headline Run)
 
 | Model (Status) | View (`N`) | Pair Acc (`95%` CI) | Cite F1 | False Abs | `H1+` Corr Abs (`n`, CI) |
 |---|---|---:|---:|---:|---|
@@ -24,7 +24,7 @@ Across both the untouched headline set (`frozen_eval_2`, `200` official / `108` 
 | `arm (a)` SFT (*not promoted*) | `official` (`200`) | **0.0850** `[0.0537, 0.1319]` | **0.5308** | **0.3500** | **0.7778** (`126`, `[0.6976, 0.8415]`) |
 | **`arm (a)` − `base` (`official`)** | `200` | **+0.0850** `[+0.0500, +0.1250]` | **+0.4269** `[+0.3581, +0.4940]` | **-0.1600** `[-0.2400, -0.0700]` | **+0.0556** `[-0.0397, +0.1429]` |
 
-### `frozen_eval` (Replication Set)
+### `frozen_eval` (Original Replication Run)
 
 | Model (Status) | View (`N`) | Pair Acc (`95%` CI) | Cite F1 | False Abs | `H1+` Corr Abs (`n`, CI) |
 |---|---|---:|---:|---:|---|
@@ -104,3 +104,44 @@ Across both the untouched headline set (`frozen_eval_2`, `200` official / `108` 
 | RunPod `NVIDIA L4` (`SFT -> DPO`, 100 steps) | `10.1 min` (`607.43s`, `9,894 MiB` peak) | `~ \$0.13` | Stopped by `H1+` collapse alarm |
 | RunPod `NVIDIA L4` (`GRPO`, 200 steps) | `59.8 min` (`3,587.39s`, `9,654 MiB` peak) | `~ \$0.80` | `12,800` rollouts; plus `~30 min` across Step 2/5 evals (`~\$0.40`) |
 | **Total RunPod L4 (including evals/re-runs)** | `~2.5–3.0 GPU hrs` | **`~ \$2.00–\$2.50`** | Exact RunPod billing is in your RunPod account ledger; well under `\$15` balance |
+
+---
+
+## 7. Seed variance
+
+Two additional arm (a) SFT runs on GCP NVIDIA L4 used BF16, PyTorch `2.8.0+cu129`, Transformers `4.49.0`, PEFT `0.14.0`, the locked dataset and model revision, 2:1 answerable:unanswerable sampling, and the original collapse alarm. The shared seed controls training sampling and order. Both new runs set the PyTorch seed before LoRA initialization. The historical code initialized LoRA before setting the shared PyTorch seed. The GCP NVIDIA driver was `550.163.01` (historical drivers were `595.112.07` and `595.112.13`). The underlying CUDA build remained 12.9.
+
+| Seed | Outcome | Steps | Collapse checks (100 / 200 / 300) | Private Hub revision |
+|---|---|---:|---|---|
+| `20261209` | Stopped by locked collapse alarm | 300 | 0.3333 / 0.3833 / 0.5833 | `18815c7b90c48a18004c682a6fa940308ff4d2de` |
+| `20261210` | Completed epoch | 375 | 0.4500 / 0.3333 / 0.2167 | `5ba06882a835e878b5ce68fd96a787438b129ebd` |
+
+Both outcomes were retained and scored on `dev_control`, `frozen_eval`, and `frozen_eval_2`, reusing the saved base predictions. The mean and sample SD therefore quantify variability under the original stopping policy, including an early-stopped run. Checkpoints are in the private [Hub repository](https://huggingface.co/KartikMunjal19/deep-research-musique-sft-arm-a) under `seed_20261209` and `seed_20261210`. Their uploaded LFS SHA-256 values match the VM checkpoints.
+
+The previously saved Hub reproduction uses the nominal historical seed `20261208` and exceeded the collapse threshold at step 100 (0.5167), then continued to 375 steps. It is excluded from the locked-policy seed aggregate. The historical seed row in the detailed report uses original `dev_control` predictions and the regenerated historical `frozen_eval` and Step 5 headline predictions. The saved `frozen_eval` prediction hash differs from the original report, so the three-nominal-seed aggregate is presented as a historical-inclusive sensitivity analysis. The original published headline and replication numbers remain in Section 1.
+
+**Mean ± sample SD across the two additional seeds**
+
+| Split | View | pairAcc | citeF1 | falseAbs | H1+ corrAbs | H1+ AUROC |
+|---|---|---:|---:|---:|---:|---:|
+| dev_control | primary | 0.1566 ± 0.0937 | 0.4982 ± 0.2426 | 0.4217 ± 0.2641 | 0.7181 ± 0.0827 | 0.7448 ± 0.0380 |
+| dev_control | official | 0.1283 ± 0.0684 | 0.4829 ± 0.2199 | 0.4200 ± 0.2546 | 0.7682 ± 0.0830 | 0.7815 ± 0.0364 |
+| frozen_eval | primary | 0.1126 ± 0.0094 | 0.5637 ± 0.2028 | 0.3477 ± 0.2107 | 0.7320 ± 0.1312 | 0.7771 ± 0.0278 |
+| frozen_eval | official | 0.0800 ± 0.0094 | 0.4949 ± 0.1831 | 0.4017 ± 0.2098 | 0.6888 ± 0.1241 | 0.7335 ± 0.0457 |
+| frozen_eval_2 | primary | 0.1250 ± 0.0327 | 0.5939 ± 0.2008 | 0.2917 ± 0.2422 | 0.7535 ± 0.1693 | 0.8688 ± 0.0092 |
+| frozen_eval_2 | official | 0.0850 ± 0.0283 | 0.5323 ± 0.2092 | 0.3475 ± 0.2652 | 0.7540 ± 0.1347 | 0.8436 ± 0.0104 |
+
+**Historical-inclusive mean ± sample SD (three nominal seeds)**
+
+| Split | View | pairAcc | citeF1 | falseAbs | H1+ corrAbs | H1+ AUROC |
+|---|---|---:|---:|---:|---:|---:|
+| dev_control | primary | 0.1546 ± 0.0664 | 0.5032 ± 0.1718 | 0.4197 ± 0.1868 | 0.7447 ± 0.0745 | 0.7561 ± 0.0333 |
+| dev_control | official | 0.1256 ± 0.0486 | 0.4684 ± 0.1575 | 0.4389 ± 0.1829 | 0.7933 ± 0.0731 | 0.7866 ± 0.0272 |
+| frozen_eval | primary | 0.1148 ± 0.0076 | 0.5684 ± 0.1436 | 0.3422 ± 0.1493 | 0.7457 ± 0.0958 | 0.7862 ± 0.0253 |
+| frozen_eval | official | 0.0833 ± 0.0088 | 0.4943 ± 0.1295 | 0.4044 ± 0.1484 | 0.6968 ± 0.0888 | 0.7362 ± 0.0326 |
+| frozen_eval_2 | primary | 0.1296 ± 0.0245 | 0.5962 ± 0.1420 | 0.2870 ± 0.1715 | 0.7465 ± 0.1203 | 0.8605 ± 0.0159 |
+| frozen_eval_2 | official | 0.0850 ± 0.0200 | 0.5318 ± 0.1479 | 0.3483 ± 0.1875 | 0.7619 ± 0.0962 | 0.8392 ± 0.0106 |
+
+Both new seeds improve pair accuracy and citation F1 over base on all three splits in both views, with paired 95% CIs above zero. Correct H1+ abstention varies substantially, including a primary development-set decrease for seed `20261210` of −0.1596 [−0.2581, −0.0631]. On `frozen_eval_2`, the primary H1+ AUROC improves for both seeds while their correct abstention rates differ by 0.2394. This variance reinforces the original qualification limits. No seed was selected for promotion.
+
+Full per-seed metrics and paired 95% CIs versus base for all five endpoints in both views, including paired CIs for the mean across checkpoints, are in [Seed variance report](eval/musique_contrast/seed_variance/REPORT.md) and [machine-readable metrics](eval/musique_contrast/seed_variance/metrics.json). The CIs use 2,000 common pair-bootstrap resamples. H1+ AUROC uses the saved first-token abstention probability with all answerable halves as negatives and H1+ unanswerable halves as positives. Reproduce with `python3 scripts/report_arm_a_seed_variance.py` using the locked data and saved predictions.

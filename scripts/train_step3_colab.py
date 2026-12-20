@@ -308,6 +308,7 @@ def main() -> None:
     parser.add_argument("--score-frozen-eval", action="store_true")
     parser.add_argument("--force-score-frozen-eval", action="store_true")
     parser.add_argument("--eval-only-frozen", action="store_true")
+    parser.add_argument("--seed", type=int, default=None, help="Override the locked shared seed for a seed-variance run")
     args = parser.parse_args()
 
     import torch
@@ -316,6 +317,8 @@ def main() -> None:
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     prereg = json.loads((args.eval_dir / "step3_prereg.json").read_text(encoding="utf-8"))
+    if args.seed is not None:
+        prereg["shared"]["seed"] = args.seed
     manifest = json.loads((args.eval_dir / "dataset_manifest.json").read_text(encoding="utf-8"))
     if args.arm == "sft_fallback":
         fb_manifest = json.loads((args.eval_dir / "train_fallback_manifest.json").read_text(encoding="utf-8"))
@@ -328,6 +331,13 @@ def main() -> None:
         raise ValueError(f"{train_path} SHA-256 mismatch")
 
     env = detect_runtime_env(args.dtype)
+    if args.seed is not None:
+        import peft
+
+        env["peft_version"] = peft.__version__
+        for key, expected in {"torch_version": "2.8.0+cu129", "transformers_version": "4.49.0", "peft_version": "0.14.0"}.items():
+            if env[key] != expected:
+                raise RuntimeError(f"Seed variance runtime mismatch: {key}={env[key]}, expected {expected}")
     if env["gpu_name"] != prereg["platform"]["gpu_name"] or env["dtype"] != prereg["platform"]["dtype"]:
         raise RuntimeError(
             f"Platform mismatch: expected {prereg['platform']['gpu_name']}/{prereg['platform']['dtype']}, "
@@ -359,6 +369,8 @@ def main() -> None:
         r=sh["lora_r"], lora_alpha=sh["lora_alpha"], lora_dropout=sh["lora_dropout"],
         target_modules=sh["lora_targets"], task_type="CAUSAL_LM",
     )
+    if args.seed is not None:
+        torch.manual_seed(sh["seed"])
     model = get_peft_model(base_model, lora_cfg).train()
     # Keep LoRA params in fp32 for stable fp16 training on T4
     for p in model.parameters():
@@ -455,6 +467,8 @@ def main() -> None:
     model.save_pretrained(arm_dir / "adapter", safe_serialization=True)
     train_summary = {
         "arm": args.arm,
+        "seed": sh["seed"],
+        "seed_before_lora_init": args.seed is not None,
         "status": stopped_reason,
         "optimizer_steps": opt_step,
         "elapsed_seconds": round(time.monotonic() - started, 2),

@@ -44,7 +44,12 @@ See the [full preregistration](RESEARCH_PLAN_KNOWLEDGE_ARCHITECTURES.md) and
 
 ### Closed Phase: MuSiQue-Full Contrast KB Reader (`Qwen2.5-1.5B-Instruct`, L4 `bf16`)
 
-The bounded reader-qualification phase on MuSiQue-Full (`k_total = 6`, `<= 1,024` tokens, two-LLM-judge entailment filter) is **closed**. On the untouched `frozen_eval_2` headline set (`N=108` primary / `N=200` official), `arm (a)` SFT raised pair-level accuracy from `0.0000` to `0.1389` (`+0.1389`, 95% CI `[+0.0741, +0.2037]`) and citation F1 from `0.1012` to `0.6007` (`H1+` abstention `0.7042 -> 0.7324`), while `GRPO` (`pairAcc 0.1296`, `citeF1 0.6572`, `H1+ 0.6901`) produced a threshold shift rather than better discrimination and `DPO` collapsed toward always-answer. See [`RESULTS_KB_READER.md`](RESULTS_KB_READER.md) and [`DATASHEET_MUSIQUE_CONTRAST.md`](DATASHEET_MUSIQUE_CONTRAST.md).
+The bounded reader-qualification phase on MuSiQue-Full (`k_total = 6`, `<= 1,024` tokens, two-LLM-judge entailment filter) is **closed**. In the original headline run on `frozen_eval_2` (`N=108` primary / `N=200` official), `arm (a)` SFT raised pair-level accuracy from `0.0000` to `0.1389` (`+0.1389`, 95% CI `[+0.0741, +0.2037]`) and citation F1 from `0.1012` to `0.6007` (`H1+` abstention `0.7042 -> 0.7324`), while `GRPO` (`pairAcc 0.1296`, `citeF1 0.6572`, `H1+ 0.6901`) produced a threshold shift rather than better discrimination and `DPO` collapsed toward always-answer. See [`RESULTS_KB_READER.md`](RESULTS_KB_READER.md) and [`DATASHEET_MUSIQUE_CONTRAST.md`](DATASHEET_MUSIQUE_CONTRAST.md).
+
+
+#### Seed variance
+
+Two additional L4 BF16 SFT runs used seeds `20261209` (stopped at step 300 by the locked collapse alarm) and `20261210` (completed 375 steps). Both are included. On `frozen_eval_2` primary, their mean ± sample SD was `pairAcc 0.1250 ± 0.0327`, `citeF1 0.5939 ± 0.2008`, `falseAbs 0.2917 ± 0.2422`, `H1+ corrAbs 0.7535 ± 0.1693`, and `H1+ AUROC 0.8688 ± 0.0092`. The historical-inclusive three-nominal-seed sensitivity analysis gives `pairAcc 0.1296 ± 0.0245` and `citeF1 0.5962 ± 0.1420`. The published original headline remains above. The same-seed Hub reproduction exceeded the locked collapse alarm and is excluded from the aggregate. See [Seed variance in the phase report](RESULTS_KB_READER.md#7-seed-variance) and [all per-seed results, mean ± SD, and paired CIs](eval/musique_contrast/seed_variance/REPORT.md) across all three splits and both views. Both adapters are synced to the private Hub repository.
 
 ```bash
 make knowledge-smoke-corpus
